@@ -431,6 +431,10 @@
             margin-top: 10px;
             border: 1px solid #d4af37;
             text-align: center;
+            min-height: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
         .quran-image-container img {
@@ -689,7 +693,7 @@
             
             <button class="action-btn-success" style="background-color: var(--gold-accent); margin-bottom: 15px;" onclick="toggleFavoriteCurrentClip()">⭐ إضافة للمفضلة</button>
 
-            <!-- زر التبديل بين المصحف العادي ومصحف التجويد -->
+            <!-- زر التبديل بين المصحف العادي ومصحف التجويد الملون -->
             <div class="mushaf-switcher">
                 <button class="switcher-btn active-mushaf" id="btnNormal" onclick="switchMushafType('normal')">📖 مصحف عادي</button>
                 <button class="switcher-btn" id="btnTajweed" onclick="switchMushafType('tajweed')">🎨 مصحف تجويد ملون</button>
@@ -698,7 +702,7 @@
             <div style="text-align: right; font-weight: bold; color: var(--primary-green); margin-bottom: 5px;">عرض صفحة المصحف:</div>
             
             <div class="quran-image-container">
-                <img id="quranPageImg" src="" alt="صفحة المصحف الشريف">
+                <img id="quranPageImg" src="" alt="صفحة المصحف الشريف" onerror="handleImageError(this)">
             </div>
         </div>
     </div>
@@ -1242,16 +1246,38 @@
             let paddedPageNum = String(currentActivePageNumber).padStart(3, '0');
             let imgElement = document.getElementById('quranPageImg');
 
+            // إعادة تعيين محاولة القراءة لضمان عمل الرابط البديل تلقائياً
+            imgElement.dataset.fallbackIndex = "0";
+
             if(currentMushafMode === 'tajweed') {
-                // رابط خاص ومباشر لصور مصحف التجويد الملون المعتمد
-                imgElement.src = `https://quran-images-api.herokuapp.com/tajweed/${currentActivePageNumber}.png`;
-                imgElement.onerror = function() {
-                    // رابط بديل رسومي آمن آخر لمصحف التجويد الملون
-                    this.src = `https://www.quran-tajweed.com/images/pages/${currentActivePageNumber}.jpg`;
-                };
+                // روابط مصحف التجويد الملون الرسمية والمختبرة
+                imgElement.src = `https://everyayah.com/data/images_png/tajweed/${paddedPageNum}.png`;
             } else {
                 // المصحف العادي بالرسم العثماني
                 imgElement.src = `https://android.quran.com/data/width_1024/page${paddedPageNum}.png`;
+            }
+        }
+
+        // نظام احتياطي ذكي تلقائي لتبديل روابط الصور في حال واجه المتصفح أي حظر
+        function handleImageError(img) {
+            let paddedPageNum = String(currentActivePageNumber).padStart(3, '0');
+            let currentIndex = parseInt(img.dataset.fallbackIndex || "0");
+
+            if (currentMushafMode === 'tajweed') {
+                if (currentIndex === 0) {
+                    img.dataset.fallbackIndex = "1";
+                    img.src = `https://quran-images-api.herokuapp.com/tajweed/${currentActivePageNumber}.png`;
+                } else if (currentIndex === 1) {
+                    img.dataset.fallbackIndex = "2";
+                    img.src = `https://www.quran-tajweed.com/images/pages/${currentActivePageNumber}.jpg`;
+                } else {
+                    img.alt = "عذراً، تعذر تحميل صفحة مصحف التجويد الملون حالياً.";
+                }
+            } else {
+                if (currentIndex === 0) {
+                    img.dataset.fallbackIndex = "1";
+                    img.src = `https://quran.com/images/pages/page${paddedPageNum}.png`;
+                }
             }
         }
 
