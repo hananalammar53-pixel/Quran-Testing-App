@@ -12,6 +12,9 @@
     <meta name="apple-mobile-web-app-title" content="اختبارات القرآن">
     <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%A7%D8%AE%D8%AA%D8%A8%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85%22%2C%22short_name%22%3A%22%D8%A7%D8%AE%D8%AA%D8%A8%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23fdfbf7%22%2C%22theme_color%22%3A%22%231e4d2b%22%7D">
 
+    <!-- استدعاء خط القرآن العثماني الرسمي -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet">
+
     <!-- استدعاء مكتبات فايربيس للإصدار المتوافق مع المتصفح مباشرة -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
@@ -394,55 +397,36 @@
             text-align: center;
         }
 
-        /* أزرار التبديل بين المصحف العادي ومصحف التجويد */
-        .mushaf-switcher {
-            display: flex;
-            gap: 10px;
-            margin: 15px 0;
-            width: 100%;
-        }
-        .switcher-btn {
-            flex: 1;
-            padding: 12px;
-            border: 2px solid var(--border-color);
-            background: var(--card-bg);
-            color: var(--text-color);
-            font-weight: bold;
-            font-size: 0.95rem;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: 0.2s;
-            text-align: center;
-        }
-        .switcher-btn.active-mushaf {
-            background: var(--primary-green);
-            color: white;
-            border-color: var(--primary-green);
-            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
-        }
-
-        /* حاوية عرض المصحف مباشرة داخل التطبيق */
-        .quran-image-container {
+        /* حاوية عرض النص القرآني الملون من Quran.com */
+        .quran-text-container {
             width: 100%;
             background: #fff;
             border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            padding: 20px;
+            box-sizing: border-box;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
             margin-top: 10px;
             border: 1px solid #d4af37;
             text-align: center;
-            min-height: 400px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
+            min-height: 250px;
+            max-height: 450px;
+            overflow-y: auto;
         }
 
-        .quran-image-container img {
-            width: 100%;
-            height: auto;
-            display: block;
+        .quran-ayahs-text {
+            font-family: 'Amiri Quran', serif;
+            font-size: 1.8rem;
+            line-height: 2.4;
+            color: #111;
+            direction: rtl;
         }
+
+        /* تلوين أحكام التجويد البرمجية المقابلة لمعايير Quran.com */
+        .quran-ayahs-text tajweed, .quran-ayahs-text .madda { color: #e74c3c; font-weight: bold; }
+        .quran-ayahs-text .hamza { color: #8e44ad; }
+        .quran-ayahs-text .eqlab, .quran-ayahs-text .ikhfa { color: #3498db; }
+        .quran-ayahs-text .idgham { color: #27ae60; }
+        .quran-ayahs-text .qalqalah { color: #d35400; }
 
         .google-btn {
             background-color: #4285F4;
@@ -467,6 +451,7 @@
             justify-content: space-around;
             padding: 10px 0;
             z-index: 1000;
+            box-sizing: border-box;
             box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
         }
 
@@ -694,17 +679,10 @@
             
             <button class="action-btn-success" style="background-color: var(--gold-accent); margin-bottom: 15px;" onclick="toggleFavoriteCurrentClip()">⭐ إضافة للمفضلة</button>
 
-            <!-- زر التبديل بين المصحف العادي ومصحف التجويد -->
-            <div class="mushaf-switcher">
-                <button class="switcher-btn active-mushaf" id="btnNormal" onclick="switchMushafType('normal')">📖 مصحف عادي</button>
-                <button class="switcher-btn" id="btnTajweed" onclick="switchMushafType('tajweed')">🎨 مصحف تجويد ملون</button>
-            </div>
-
-            <div style="text-align: right; font-weight: bold; color: var(--primary-green); margin-bottom: 5px;">عرض صفحة المصحف:</div>
+            <div style="text-align: right; font-weight: bold; color: var(--primary-green); margin-bottom: 5px;">النص القرآني الملون برمجياً (موقع Quran.com):</div>
             
-            <div class="quran-image-container">
-                <img id="quranPageImg" src="" alt="صفحة المصحف الشريف" onerror="handleImageError(this)">
-                <p id="imageLoadingMsg" style="color: #666; font-size: 0.9rem; margin-top: 10px; display: none;">جاري تحميل الصفحة...</p>
+            <div class="quran-text-container">
+                <div id="quranAyahsContent" class="quran-ayahs-text">جاري جلب النص القرآني...</div>
             </div>
         </div>
     </div>
@@ -843,7 +821,6 @@
         let timerInterval = null;
         let selectedSurahObjForModal = null;
         let currentActivePageNumber = 1;
-        let currentMushafMode = 'normal';
 
         const quranSurahsList = [
             { name: "الفاتحة", level: 1 }, { name: "البقرة", level: 1 }, { name: "آل عمران", level: 2 },
@@ -1224,7 +1201,9 @@
             document.getElementById('pageNumber').innerText = "صفحة المصحف المعتمدة: " + currentActivePageNumber;
             document.getElementById('quranTextHint').innerText = `اقرئي من بداية الصفحة رقم (${currentActivePageNumber}) من سورة (${detectedSurah})، مع الالتزام بحد أقصى 7 أسطر واكتمال المعنى التام طبقاً للائحة.`;
 
-            updateQuranImageView();
+            // جلب النص القرآني الملون برمجياً من Quran.com API
+            fetchTajweedTextForPage(currentActivePageNumber);
+
             updateGradeUI();
             startExamTimer();
 
@@ -1232,71 +1211,39 @@
             document.getElementById('quranDisplayBox').scrollIntoView({ behavior: 'smooth' });
         }
 
-        function switchMushafType(mode) {
-            currentMushafMode = mode;
-            if(mode === 'normal') {
-                document.getElementById('btnNormal').classList.add('active-mushaf');
-                document.getElementById('btnTajweed').classList.remove('active-mushaf');
-            } else {
-                document.getElementById('btnTajweed').classList.add('active-mushaf');
-                document.getElementById('btnNormal').classList.remove('active-mushaf');
-            }
-            updateQuranImageView();
-        }
+        // جلب النص القرآني بأحكام التجويد الملونة من واجهة Quran.com الرسمية
+        async function fetchTajweedTextForPage(pageNum) {
+            const contentBox = document.getElementById('quranAyahsContent');
+            contentBox.innerHTML = "جاري تحميل النص القرآني الملون...";
 
-        function updateQuranImageView() {
-            let paddedPageNum = String(currentActivePageNumber).padStart(3, '0');
-            let imgElement = document.getElementById('quranPageImg');
-            let loadingMsg = document.getElementById('imageLoadingMsg');
-
-            loadingMsg.style.display = 'block';
-            imgElement.style.opacity = '0.3';
-            imgElement.dataset.fallbackIndex = "0";
-
-            if(currentMushafMode === 'tajweed') {
-                // مستودع قورآن هب الموثوق لصور صفحات التجويد
-                imgElement.src = `https://raw.githubusercontent.com/QuranHub/quran-pages-images/main/tajweed/${currentActivePageNumber}.png`;
-            } else {
-                // المصحف العادي
-                imgElement.src = `https://android.quran.com/data/width_1024/page${paddedPageNum}.png`;
-            }
-        }
-
-        function handleImageError(img) {
-            let paddedPageNum = String(currentActivePageNumber).padStart(3, '0');
-            let currentIndex = parseInt(img.dataset.fallbackIndex || "0");
-
-            if (currentMushafMode === 'tajweed') {
-                if (currentIndex === 0) {
-                    img.dataset.fallbackIndex = "1";
-                    // رابط بديل مباشر لمصحف التجويد الملون
-                    img.src = `https://everyayah.com/data/quranpngs/tajweed_${currentActivePageNumber}.png`;
-                } else if (currentIndex === 1) {
-                    img.dataset.fallbackIndex = "2";
-                    img.src = `https://www.quran-tajweed.com/images/pages/${currentActivePageNumber}.jpg`;
+            try {
+                // جلب الآيات الموجودة في الصفحة المحددة
+                let res = await fetch(`https://api.quran.com/api/v4/verses/by_page/${pageNum}?words=true&word_fields=text_uthmani,tajweed`);
+                let data = await res.json();
+                
+                if (data && data.verses) {
+                    let htmlOutput = "";
+                    data.verses.forEach(verse => {
+                        if (verse.words) {
+                            verse.words.forEach(word => {
+                                // فحص وجود خصائص التجويد الملون برمجياً، وإلا عرض النص العثماني العادي
+                                if (word.tajweed && word.tajweed !== "") {
+                                    htmlOutput += `<span class="tajweed-word">${word.tajweed}</span> `;
+                                } else {
+                                    htmlOutput += `<span>${word.text_uthmani}</span> `;
+                                }
+                            });
+                        }
+                        htmlOutput += ` <span style="color:var(--gold-accent);">۝${verse.verse_key.split(':')[1]}</span> `;
+                    });
+                    contentBox.innerHTML = htmlOutput;
                 } else {
-                    document.getElementById('imageLoadingMsg').innerText = "عذراً، تعذر جلب صفحة التجويد الملون. تأكد من اتصال الإنترنت.";
+                    contentBox.innerHTML = "عذراً، تعذر جلب النص القرآني لهذه الصفحة.";
                 }
-            } else {
-                if (currentIndex === 0) {
-                    img.dataset.fallbackIndex = "1";
-                    img.src = `https://quran.com/images/pages/page${paddedPageNum}.png`;
-                } else {
-                    document.getElementById('imageLoadingMsg').innerText = "تعذر تحميل الصفحة العادية.";
-                }
+            } catch (error) {
+                contentBox.innerHTML = "حدث خطأ في الاتصال بشبكة الإنترنت لجلب الآيات.";
             }
         }
-
-        // عند نجاح تحميل الصورة نخفي رسالة التحميل ونظهر الصفحة بوضوح
-        document.addEventListener("DOMContentLoaded", () => {
-            const imgElement = document.getElementById('quranPageImg');
-            if(imgElement) {
-                imgElement.onload = function() {
-                    document.getElementById('imageLoadingMsg').style.display = 'none';
-                    this.style.opacity = '1';
-                };
-            }
-        });
 
         function addWarningToStudent() {
             totalWarnings++;
