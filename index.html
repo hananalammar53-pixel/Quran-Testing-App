@@ -5,40 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تطبيق اختبارات القرآن الكريم الذكي</title>
     
+    <!-- إعدادات الـ PWA ليعمل كتطبيق هاتف حقيقي -->
     <meta name="theme-color" content="#1e4d2b">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="اختبارات القرآن">
-    
-    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%A7%D8%AE%D8%AA%D8%A8%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85%22%2C%22short_name%22%3A%22%D8%A7%D8%AE%D8%AA%D8%A8%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23fdfbf7%22%2C%22theme_color%22%3A%22%231e4d2b%22%7D">
 
-    <script>
-        const manifestData = {
-            "name": "تطبيق اختبارات القرآن الكريم",
-            "short_name": "اختبارات القرآن",
-            "start_url": ".",
-            "display": "standalone",
-            "background_color": "#fdfbf7",
-            "theme_color": "#1e4d2b",
-            "icons": [
-                { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-                { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
-            ]
-        };
-        const stringManifest = JSON.stringify(manifestData);
-        const blobManifest = new Blob([stringManifest], {type: 'application/manifest+json'});
-        const manifestURL = URL.createObjectURL(blobManifest);
-        const linkTag = document.createElement('link');
-        linkTag.rel = 'manifest';
-        linkTag.href = manifestURL;
-        document.head.appendChild(linkTag);
-    </script>
-
+    <!-- استدعاء مكتبات فايربيس للإصدار المتوافق مع المتصفح مباشرة -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-analytics-compat.js"></script>
 
     <style>
         :root {
@@ -96,7 +72,9 @@
             animation: fadeIn 0.3s ease-in-out;
         }
 
-        .active-page { display: block; }
+        .active-page {
+            display: block;
+        }
 
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(5px); }
@@ -108,7 +86,7 @@
         .top-bar {
             width: 100%;
             max-width: 600px;
-            display: none; /* مخفي افتراضياً لحين تسجيل الدخول */
+            display: flex;
             justify-content: space-between;
             align-items: center;
             padding: 15px 20px;
@@ -132,164 +110,387 @@
             position: relative;
             transition: 0.2s;
         }
-        .icon-btn:hover { background: var(--primary-green); color: white; }
+        .icon-btn:hover {
+            background: var(--primary-green);
+            color: white;
+        }
 
         .notification-badge {
             position: absolute;
-            top: -5px; right: -5px;
-            background: #e74c3c; color: white;
-            font-size: 0.7rem; padding: 2px 5px;
-            border-radius: 50px; font-weight: bold;
+            top: -5px;
+            right: -5px;
+            background: #e74c3c;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 5px;
+            border-radius: 50px;
+            font-weight: bold;
         }
 
-        .search-container { position: relative; width: 100%; margin-bottom: 15px; }
+        .search-container {
+            position: relative;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
         .search-bar, .input-field {
-            width: 100%; padding: 12px; border-radius: 8px;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
             border: 1px solid var(--border-color);
-            background: var(--card-bg); color: var(--text-color);
-            box-sizing: border-box; font-size: 1rem;
+            background: var(--card-bg);
+            color: var(--text-color);
+            box-sizing: border-box;
+            font-size: 1rem;
         }
 
         .search-results-dropdown {
-            position: absolute; top: 100%; left: 0; right: 0;
-            background: var(--card-bg); border: 1px solid var(--border-color);
-            border-radius: 0 0 8px 8px; max-height: 250px; overflow-y: auto;
-            z-index: 100; display: none; text-align: right;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0 0 8px 8px;
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+            text-align: right;
             box-shadow: 0 4px 10px rgba(0,0,0,0.1);
         }
 
         .search-result-item {
-            padding: 10px 15px; cursor: pointer; border-bottom: 1px solid #eee;
-            font-size: 0.95rem; transition: 0.2s;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            font-size: 0.95rem;
+            transition: 0.2s;
         }
-        .search-result-item:hover { background: var(--gold-accent); color: white; }
+        .search-result-item:hover {
+            background: var(--gold-accent);
+            color: white;
+        }
 
-        #pathChoiceModal, #subscriptionModal {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6); display: none;
-            justify-content: center; align-items: center; z-index: 10000;
+        #pathChoiceModal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
         }
         .modal-content {
-            background: var(--card-bg); border: 2px solid var(--gold-accent);
-            padding: 25px; border-radius: 15px; width: 90%; max-width: 400px;
-            text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            background: var(--card-bg);
+            border: 2px solid var(--gold-accent);
+            padding: 25px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
         }
         .modal-btn {
-            background: var(--card-bg); border: 2px solid var(--primary-green);
-            color: var(--primary-green); padding: 12px; border-radius: 10px;
-            font-size: 1.1rem; font-weight: bold; width: 100%;
-            margin-top: 12px; cursor: pointer; transition: 0.2s;
+            background: var(--card-bg);
+            border: 2px solid var(--primary-green);
+            color: var(--primary-green);
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 12px;
+            cursor: pointer;
+            transition: 0.2s;
         }
-        .modal-btn:hover { background: var(--primary-green); color: white; }
+        .modal-btn:hover {
+            background: var(--primary-green);
+            color: white;
+        }
 
-        .main-menu { display: flex; flex-direction: column; gap: 15px; margin-top: 15px; }
+        .main-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 15px;
+        }
 
         .role-button, .path-button {
-            background: var(--card-bg); border: 2px solid var(--primary-green);
-            padding: 20px; border-radius: 15px; font-size: 1.3rem;
-            font-weight: bold; color: var(--primary-green); cursor: pointer;
-            transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            background: var(--card-bg);
+            border: 2px solid var(--primary-green);
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-green);
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
         }
+
         .role-button:hover, .path-button:hover {
-            background: var(--primary-green); color: white; transform: translateY(-3px);
+            background: var(--primary-green);
+            color: white;
+            transform: translateY(-3px);
         }
 
-        .parts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 20px; }
+        .parts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
         .part-item {
-            background: var(--card-bg); border: 1px solid var(--gold-accent);
-            color: var(--text-color); padding: 15px; border-radius: 10px;
-            cursor: pointer; font-weight: bold; transition: 0.2s;
+            background: var(--card-bg);
+            border: 1px solid var(--gold-accent);
+            color: var(--text-color);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
         }
-        .part-item:hover { background: var(--gold-accent); color: white; }
 
-        .sub-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 20px 0; }
-        .box {
-            background: var(--card-bg); border: 1px solid var(--border-color);
-            color: var(--text-color); padding: 10px; border-radius: 5px;
-            cursor: pointer; font-size: 0.9rem; font-weight: bold; transition: 0.2s;
+        .part-item:hover {
+            background: var(--gold-accent);
+            color: white;
         }
-        .box.tested { background: #7f8c8d !important; color: white !important; border: 1px dashed #7f8c8d; }
-        .box.active { background: var(--primary-green); color: white; }
+
+        .sub-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .box.tested {
+            background: #7f8c8d !important;
+            color: white !important;
+            border: 1px dashed #7f8c8d;
+        }
+
+        .box.active {
+            background: var(--primary-green);
+            color: white;
+        }
 
         .clip-box {
-            background: var(--card-bg); border: 2px solid var(--gold-accent);
-            color: var(--primary-green); padding: 12px; border-radius: 8px; font-weight: bold;
+            background: var(--card-bg);
+            border: 2px solid var(--gold-accent);
+            color: var(--primary-green);
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
         }
-        .clip-box:hover { background: var(--gold-accent); color: white; }
+
+        .clip-box:hover {
+            background: var(--gold-accent);
+            color: white;
+        }
 
         .back-btn {
-            background: none; border: 1px solid #ccc; color: var(--text-color);
-            padding: 8px 15px; cursor: pointer; margin-bottom: 20px;
-            border-radius: 5px; font-weight: bold;
+            background: none;
+            border: 1px solid #ccc;
+            color: var(--text-color);
+            padding: 8px 15px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-weight: bold;
         }
 
         .exam-control-panel {
-            background: var(--card-bg); border: 2px solid var(--gold-accent);
-            padding: 15px; border-radius: 10px; margin-bottom: 15px; text-align: right;
+            background: var(--card-bg);
+            border: 2px solid var(--gold-accent);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: right;
         }
+
         .grade-display {
-            font-size: 1.1rem; font-weight: bold; color: var(--primary-green);
-            margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary-green);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
+
         .action-btn-danger {
-            background-color: #e74c3c; color: white; border: none; padding: 8px 12px;
-            border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.85rem;
-            transition: 0.2s; width: 100%; margin-bottom: 8px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: 0.2s;
+            width: 100%;
+            margin-bottom: 8px;
         }
         .action-btn-danger:hover { background-color: #c0392b; }
+
         .action-btn-success {
-            background-color: #27ae60; color: white; border: none; padding: 10px;
-            border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
         }
+
         .timer-box {
-            background: #e67e22; color: white; padding: 5px 10px; border-radius: 5px;
-            font-size: 0.9rem; font-weight: bold; display: inline-block; margin-bottom: 10px;
+            background: #e67e22;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 10px;
         }
 
         .quran-display-box {
-            display: none; margin-top: 25px; padding: 20px;
-            border: 2px dashed var(--gold-accent); background: var(--card-bg);
-            border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border: 2px dashed var(--gold-accent);
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
+
         .quran-text-hint {
-            font-size: 1.1rem; color: #c0392b; margin: 10px 0 20px 0;
-            font-weight: bold; line-height: 1.6; background: #fce4d6; padding: 10px; border-radius: 5px;
+            font-size: 1.1rem;
+            color: #c0392b;
+            margin: 10px 0 20px 0;
+            font-weight: bold;
+            line-height: 1.6;
+            background: #fce4d6;
+            padding: 10px;
+            border-radius: 5px;
         }
+
         .embed-container { 
-            position: relative; padding-bottom: 130%; height: 0; overflow: hidden; 
-            max-width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            margin-top: 15px; background: #fff;
+            position: relative; 
+            padding-bottom: 130%; 
+            height: 0; 
+            overflow: hidden; 
+            max-width: 100%; 
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin-top: 15px;
+            background: #fff;
         } 
-        .embed-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .embed-container iframe { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+        }
 
         .google-btn {
-            background-color: #4285F4; color: white; border: none; padding: 12px 20px;
-            font-size: 16px; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 15px; font-weight: bold;
+            background-color: #4285F4;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            font-weight: bold;
         }
         .google-btn:hover { background-color: #357ae8; }
 
         .bottom-nav {
-            position: fixed; bottom: 0; left: 0; width: 100%;
-            background: var(--card-bg); border-top: 1px solid var(--border-color);
-            display: none; /* مخفي افتراضياً لحين تسجيل الدخول */
-            justify-content: space-around; padding: 10px 0;
-            z-index: 1000; box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            position: fixed;
+            bottom: 0; left: 0; width: 100%;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
         }
+
         .nav-item {
-            background: none; border: none; color: var(--text-color);
-            font-size: 0.85rem; font-weight: bold; cursor: pointer;
-            display: flex; flex-direction: column; align-items: center; gap: 3px; transition: 0.2s;
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            transition: 0.2s;
         }
-        .nav-item:hover, .nav-item.active { color: var(--primary-green); }
+        .nav-item:hover, .nav-item.active {
+            color: var(--primary-green);
+        }
 
         .settings-card, .stats-card {
-            background: var(--card-bg); border: 2px solid var(--gold-accent);
-            padding: 20px; border-radius: 12px; text-align: right; margin-bottom: 15px;
+            background: var(--card-bg);
+            border: 2px solid var(--gold-accent);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: right;
+            margin-bottom: 15px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.05);
         }
-        .results-table { width: 100%; border-collapse: collapse; margin-top: 15px; background: var(--card-bg); font-size: 0.9rem; }
-        .results-table th, .results-table td { border: 1px solid var(--border-color); padding: 8px; text-align: center; }
-        .results-table th { background: var(--primary-green); color: white; }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: var(--card-bg);
+            font-size: 0.9rem;
+        }
+        .results-table th, .results-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            text-align: center;
+        }
+        .results-table th {
+            background: var(--primary-green);
+            color: white;
+        }
+        
+        .steps-box {
+            text-align: right;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+        .steps-box h4 { margin-top: 0; color: var(--primary-green); }
     </style>
 </head>
 <body>
@@ -309,45 +510,32 @@
         </div>
     </div>
 
-    <div id="subscriptionModal">
-        <div class="modal-content">
-            <h3 style="color: var(--primary-green); margin-top:0;">اختر خطة الاشتراك المناسبة</h3>
-            <p style="font-size: 0.9rem; color: #666;">احصل على صلاحيات كاملة واستمتع بكافة مميزات التطبيق دون توقف.</p>
-            <button class="modal-btn" onclick="selectSubscriptionPlan('monthly')">📅 اشتراك شهري <br><span style="font-size: 0.8rem; font-weight: normal; color: #555;">(تجديد شهري مرن)</span></button>
-            <button class="modal-btn" style="border-color: #d4af37; background: #fffdf3;" onclick="selectSubscriptionPlan('lifetime')">⭐ اشتراك مدى الحياة <br><span style="font-size: 0.8rem; font-weight: normal; color: #b8860b;">(دفع مرة واحدة واستخدام أبدي)</span></button>
-            <button class="back-btn" style="width: 100%; margin-top: 15px; margin-bottom: 0;" onclick="closeSubscriptionModal()">إغلاق</button>
-        </div>
-    </div>
-
-    <!-- شريط علوي يظهر فقط بعد تسجيل الدخول -->
-    <div class="top-bar" id="appTopBar">
+    <div class="top-bar">
         <div class="top-controls">
             <button class="icon-btn" onclick="toggleTheme()" title="تغيير المظهر">🌓</button>
             <div class="icon-btn" onclick="showNotificationDetails()" title="التنبيهات">
                 🔔
-                <span class="notification-badge" id="timerBadge">2 днів</span>
+                <span class="notification-badge" id="timerBadge">28ي</span>
             </div>
         </div>
         <div id="topUserGreeting" style="font-weight: bold; font-size: 0.9rem;"></div>
     </div>
 
-    <!-- صفحة تسجيل الدخول (الصفحة الوحيدة المرئية للمستخدم غير المسجل) -->
     <div id="authPage" class="page active-page">
         <h1>برنامج اختبارات القرآن الكريم</h1>
         <p style="color: #7f8c8d;">مطابق للائحة الاختبارات الرسمية للجمعيات النسائية</p>
         <div class="main-menu" style="max-width: 350px; margin: 40px auto 0 auto;">
-            <p>الرجاء تسجيل الدخول للمتابعة واستخدام التطبيق</p>
+            <p>الرجاء تسجيل الدخول للمتابعة</p>
             <button class="google-btn" onclick="loginWithGoogle()">تسجيل الدخول بواسطة جوجل</button>
         </div>
     </div>
 
-    <!-- باقي صفحات التطبيق (محمية ولا تظهر إلا بعد تسجيل الدخول) -->
     <div id="homePage" class="page">
         <h1>برنامج اختبارات القرآن الكريم</h1>
         <p style="color: #7f8c8d;">مطابق للائحة الاختبارات الرسمية</p>
         
         <div class="search-container">
-            <input type="text" class="search-bar" id="smartSearch" placeholder="ابحث عن أي سورة، أو مستوى، أو نموذج..." oninput="handleSmartSearch(event)" autocomplete="off">
+            <input type="text" class="search-bar" id="smartSearch" placeholder="ابحث عن أي سورة، أو مستوى (المستوى 5)، أو نموذج (نموذج 3)..." oninput="handleSmartSearch(event)" autocomplete="off">
             <div id="searchResultsDropdown" class="search-results-dropdown"></div>
         </div>
 
@@ -362,7 +550,7 @@
     <div id="statsPage" class="page">
         <h2>إحصائيات الملف الشخصي</h2>
         <div class="stats-card">
-            <h3>ملخص الإنجاز (محفوظ سحابياً)</h3>
+            <h3>ملخص الإنجاز</h3>
             <p><strong>المستويات المختبرة:</strong> <span id="statCompletedLevels">0</span> من 19</p>
             <p><strong>نسبة الإنجاز الكلية:</strong> <span id="statProgressPercent">0%</span></p>
         </div>
@@ -375,8 +563,10 @@
         </div>
     </div>
 
+    <!-- صفحة إدارة الاشتراك والإعدادات -->
     <div id="subscriptionPage" class="page">
         <h2>إعدادات الحساب وإدارة الاشتراك</h2>
+        
         <div class="settings-card">
             <h3>معلومات الحساب</h3>
             <p><strong>الاسم:</strong> <span id="settingUserName"></span></p>
@@ -385,16 +575,23 @@
             <button class="action-btn-success" style="background-color: #2980b9; margin-top: 10px;" onclick="alert('جاري التحقق من حالة الاشتراك وتحديث البيانات من متجر سلة...')">🔄 تحديث حالة الاشتراك من سلة</button>
         </div>
 
+        <!-- زر التنزيل والتثبيت PWA المباشر -->
         <div class="settings-card" style="border-color: var(--primary-green); background: #f2f9f4;">
             <h3>تثبيت التطبيق على الهاتف</h3>
             <p style="font-size: 0.9rem; color: #555;">قم بتثبيت التطبيق على شاشة هاتفك الرئيسية للوصول إليه بسرعة وبدون شريط المتصفح.</p>
             <button class="action-btn-success" id="installAppBtn" onclick="installPWAApp()">📥 تنزيل وتثبيت التطبيق على الشاشة الرئيسية</button>
         </div>
 
-        <div class="settings-card" style="border-color: var(--gold-accent); background: #fffdf3;">
-            <h3>ترقية الاشتراك وباقات التطبيق</h3>
-            <p style="font-size: 0.9rem; color: #555;">يمكنك إدارة اشتراكك الحالي، اختيار خطة الدفع (شهري أو مدى الحياة)، أو الترقية للوصول لكافة الميزات المتقدمة.</p>
-            <button class="action-btn-success" style="background-color: var(--gold-accent); color: #1e4d2b; font-weight: bold;" onclick="openSubscriptionSettings()">⚙️ إعدادات الاشتراك وترقية الاشتراك</button>
+        <div class="steps-box">
+            <h4>متطلبات تطوير وتحويل التطبيق (مثل متاجر التطبيقات):</h4>
+            <ol style="padding-right: 20px; margin: 5px 0;">
+                <li><strong>تحويل التطبيق إلى PWA حقيقي:</strong> إضافة ملف البيان (Manifest.json) لتعيين أيقونات التطبيق ووضعيته، وخدمة العمال (Service Worker) لدعم وضع العمل دون إنترنت (Offline Mode).</li>
+                <li><strong>رفع التطبيق إلى متجر جوجل بلاي (Google Play Console):</strong> عبر تغليف التطبيق بصيغة (Trusted Web Activity / TWA) أو باستخدام إطارات العمل مثل Capacitor و Cordova لربطه بخصائص الأندرويد الأصلية.</li>
+                <li><strong>نظام إشعارات حقيقي (Push Notifications):</strong> ربط النظام بـ (Firebase Cloud Messaging - FCM) لإرسال تنبيهات فورية للمستخدمة عن المواعيد والاشتراكات.</li>
+                <li><strong>قاعدة بيانات سحابية متكاملة (Cloud Database):</strong> ربط البيانات بـ (Cloud Firestore) لحفظ السجلات والمستويات سحابياً وعدم فقدانها بتغيير الهاتف.</li>
+                <li><strong>بوابات دفع إلكترونية أصلية (Salla API / In-App Purchases):</strong> دمج Google Play Billing أو ربط آلي مع متجر سلة للتحقق من حالة اشتراك العميل.</li>
+                <li><strong>تحسين تجربة الاستخدام (UX/UI):</strong> إضافة شاشات تحميل تفاعلية، دعم كامل للأجهزة اللوحية (Tablets)، والوضع الليلي التلقائي (Dark/Light Mode).</li>
+            </ol>
         </div>
 
         <button class="back-btn" style="color: #d9534f; border-color: #d9534f; width: 100%; margin-top: 20px;" onclick="logout()">تسجيل الخروج</button>
@@ -402,8 +599,8 @@
 
     <div id="resultsArchivePage" class="page">
         <button class="back-btn" onclick="showPage('homePage')">⬅ عودة للرئيسية</button>
-        <h2>سجل وتحميل نتائج الطالبات (سحابي)</h2>
-        <p style="color: #7f8c8d; font-size: 0.9rem;">النتائج مسجلة ومزامنة بشكل آمن على السحابة.</p>
+        <h2>سجل وتحميل نتائج الطالبات</h2>
+        <p style="color: #7f8c8d; font-size: 0.9rem;">يمكنك متابعة النتائج المرصودة وتحميل ملفات الطالبات أو تنزيل جميع الملفات دفعة واحدة.</p>
         
         <button class="action-btn-success" style="background-color: #2980b9; margin-bottom: 15px;" onclick="downloadAllStudentsFiles()">📥 تحميل نتائج جميع الطالبات (ملفات منفصلة TXT)</button>
 
@@ -458,6 +655,7 @@
         </div>
 
         <div id="quranDisplayBox" class="quran-display-box">
+            
             <div class="exam-control-panel">
                 <div class="timer-box" id="examTimer">المؤقت: 02:00</div>
                 <div class="grade-display">
@@ -503,8 +701,7 @@
         <button class="action-btn-success" onclick="downloadCurrentStudentReportFile()">💾 تحميل تقرير الطالبة مباشرة (ملف TXT)</button>
     </div>
 
-    <!-- شريط التنقل السفلي يظهر فقط بعد تسجيل الدخول -->
-    <div class="bottom-nav" id="appBottomNav">
+    <div class="bottom-nav">
         <button class="nav-item active" onclick="showPage('homePage'); setActiveNav(this)">
             <span>🏠</span>الرئيسية
         </button>
@@ -519,6 +716,7 @@
         </button>
     </div>
 
+    <!-- برمجة التثبيت والـ Service Worker -->
     <script>
         let deferredPrompt;
         window.addEventListener('beforeinstallprompt', (e) => {
@@ -532,30 +730,47 @@
             if (deferredPrompt) {
                 deferredPrompt.prompt();
                 deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted the install prompt');
+                    }
                     deferredPrompt = null;
                 });
             } else {
-                alert("لإضافة التطبيق، افتح إعدادات المتصفح واضغط على خيار 'إضافة إلى الشاشة الرئيسية'.");
+                alert("لإضافة التطبيق، افتح إعدادات المتصفح (النقاط الثلاث في الأعلى) واضغط على خيار 'إضافة إلى الشاشة الرئيسية' أو 'تثبيت التطبيق'.");
             }
         }
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const swCode = `
-                    self.addEventListener('install', (e) => { self.skipWaiting(); });
-                    self.addEventListener('activate', (e) => { e.waitUntil(clients.claim()); });
+                    self.addEventListener('install', (e) => {
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('activate', (e) => {
+                        e.waitUntil(clients.claim());
+                    });
                     self.addEventListener('fetch', (e) => {
-                        e.respondWith(caches.match(e.request).then((response) => { return response || fetch(e.request); }));
+                        e.respondWith(
+                            caches.match(e.request).then((response) => {
+                                return response || fetch(e.request).catch(() => {
+                                    return caches.match('./');
+                                });
+                            })
+                        );
                     });
                 `;
                 const blob = new Blob([swCode], { type: 'text/javascript' });
                 const swUrl = URL.createObjectURL(blob);
-                navigator.serviceWorker.register(swUrl).catch(() => {});
+                navigator.serviceWorker.register(swUrl)
+                    .then(() => console.log("Service Worker Active!"))
+                    .catch((err) => console.log("SW Registration Failed", err));
             });
         }
     </script>
 
+    <!-- تهيئة فايربيس (إصدار Compat المباشر) -->
     <script>
+        // إعدادات مشروعك الخاصة
         const firebaseConfig = {
             apiKey: "AIzaSyDqgcR7fJIdsVK9HyVLSX0nsY94mW3-ZEs",
             authDomain: "qurantestingapp.firebaseapp.com",
@@ -566,50 +781,23 @@
             measurementId: "G-35HC2HDT4N"
         };
 
-        const app = firebase.initializeApp(firebaseConfig);
-        const analytics = firebase.analytics(app);
+        // تهيئة فايربيس وقاعدة البيانات
+        firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
         const auth = firebase.auth();
         const googleProvider = new firebase.auth.GoogleAuthProvider();
         
-        let cloudUserData = {
-            testedModels: {},
-            favorites: [],
-            results: []
-        };
-
-        // طلب إذن الإشعارات عند تصفح التطبيق
-        function requestNotificationPermission() {
-            if ("Notification" in window && Notification.permission !== "granted") {
-                Notification.requestPermission();
-            }
-        }
-
-        function showAppNotification(title, bodyText) {
-            if ("Notification" in window && Notification.permission === "granted") {
-                try {
-                    navigator.serviceWorker.ready.then(registration => {
-                        registration.showNotification(title, {
-                            body: bodyText,
-                            icon: 'icon-192.png',
-                            badge: 'icon-192.png',
-                            dir: 'rtl'
-                        });
-                    });
-                } catch(e) {
-                    new Notification(title, { body: bodyText });
-                }
-            }
-        }
+        console.log("تم الاتصال بقاعدة بيانات فايربيس بنجاح!");
 
         window.loginWithGoogle = function() {
-            requestNotificationPermission();
             auth.signInWithPopup(googleProvider).catch((error) => {
                 alert("حدث خطأ أثناء تسجيل الدخول: " + error.message);
             });
         };
 
-        window.logout = function() { auth.signOut(); };
+        window.logout = function() { 
+            auth.signOut(); 
+        };
 
         window.toggleTheme = function() {
             let currentTheme = document.documentElement.getAttribute("data-theme");
@@ -627,79 +815,24 @@
         }
 
         window.showNotificationDetails = function() {
-            alert("تنبيه: سينتهي اشتراكك خلال يومين.");
+            alert("تنبيه الاشتراك الشهري: موعد الدفع القادم خلال 28 يوماً.");
         };
 
-        window.openSubscriptionSettings = function() {
-            document.getElementById('subscriptionModal').style.display = 'flex';
-        };
-
-        window.closeSubscriptionModal = function() {
-            document.getElementById('subscriptionModal').style.display = 'none';
-        };
-
-        window.selectSubscriptionPlan = function(planType) {
-            closeSubscriptionModal();
-            alert(planType === 'monthly' ? "جاري تحويلك للاشتراك الشهري..." : "جاري تحويلك لباقة مدى الحياة...");
-        };
-
-        // حالة المصادقة وحماية الشاشات (منع ظهور أي شيء غير شاشة تسجيل الدخول إذا لم يكن مسجلاً)
-        auth.onAuthStateChanged(async (user) => {
+        auth.onAuthStateChanged((user) => {
             if (user) {
-                // إظهار شريط التنقل العلوي والسفلي عند تسجيل الدخول
-                document.getElementById("appTopBar").style.display = "flex";
-                document.getElementById("appBottomNav").style.display = "flex";
-
-                document.getElementById("topUserGreeting").textContent = `مرحباً، ${user.displayName}`;
+                document.getElementById("topUserGreeting").textContent = user.displayName;
                 document.getElementById("settingUserName").textContent = user.displayName;
                 document.getElementById("settingUserEmail").textContent = user.email || "غير متوفر";
                 document.getElementById("subscription-status-badge").textContent = "حالة الاشتراك: فعال (عبر متجر سلة)";
 
-                await fetchUserDataFromCloud(user.uid);
-
                 document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
                 document.getElementById("homePage").classList.add('active-page');
-
-                // إشعار تنبيه باقتراب انتهاء الاشتراك قبل يومين
-                setTimeout(() => {
-                    showAppNotification("تنبيه انتهاء الاشتراك", "تنبيه: سينتهي اشتراكك خلال يومين القادمين.");
-                }, 3000);
-
             } else {
-                // إخفاء الأشرطة تماماً وقصر العرض على صفحة تسجيل الدخول فقط
-                document.getElementById("appTopBar").style.display = "none";
-                document.getElementById("appBottomNav").style.display = "none";
-
                 document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
                 document.getElementById("authPage").classList.add('active-page');
                 document.getElementById("topUserGreeting").textContent = "";
             }
         });
-
-        async function fetchUserDataFromCloud(uid) {
-            try {
-                let docRef = db.collection("users_progress").doc(uid);
-                let doc = await docRef.get();
-                if (doc.exists) {
-                    cloudUserData = doc.data();
-                } else {
-                    cloudUserData = { testedModels: {}, favorites: [], results: [] };
-                    await docRef.set(cloudUserData);
-                }
-            } catch (e) {
-                console.error("Error fetching cloud data:", e);
-            }
-        }
-
-        async function saveUserDataToCloud() {
-            let user = auth.currentUser;
-            if (!user) return;
-            try {
-                await db.collection("users_progress").doc(user.uid).set(cloudUserData, { merge: true });
-            } catch (e) {
-                console.error("Error saving to cloud:", e);
-            }
-        }
     </script>
 
     <script>
@@ -716,6 +849,7 @@
         let currentLevel = 1;
         let currentModel = 1;
         let currentPath = 'asc';
+        
         let currentClipIndex = 1;
         let maxClipsTotal = 6;
         let totalRemainingGrade = 100;
@@ -841,31 +975,49 @@
             }
 
             let matches = [];
+            
             for(let lvl = 1; lvl <= 19; lvl++) {
                 let lvlString = `المستوى ${lvl}`.toLowerCase();
                 if(lvlString.includes(query) || query.includes(`مستوى ${lvl}`)) {
-                    matches.push({ title: `⭐ المستوى ${lvl} (كافة الخيارات)`, level: lvl, type: 'level' });
+                    matches.push({
+                        title: `⭐ المستوى ${lvl} (كافة الخيارات)`,
+                        level: lvl,
+                        type: 'level'
+                    });
                 }
             }
 
             quranSurahsList.forEach(surah => {
                 let cleanName = surah.name.toLowerCase();
                 if(cleanName.includes(query) || query.includes(cleanName)) {
-                    matches.push({ title: `📖 سورة ${surah.name} (المستوى المقترح: ${surah.level})`, surahName: surah.name, level: surah.level, type: 'surah' });
+                    matches.push({
+                        title: `📖 سورة ${surah.name} (المستوى المقترح: ${surah.level})`,
+                        surahName: surah.name,
+                        level: surah.level,
+                        type: 'surah'
+                    });
                 }
             });
 
             if(query.includes('نموذج') || !isNaN(query)) {
                 let modelNum = parseInt(query.replace(/\D/g, ''));
                 if(!isNaN(modelNum) && modelNum >= 1 && modelNum <= 10) {
-                    matches.push({ title: `🎯 النموذج ${modelNum} (للمستوى الحالي)`, level: currentLevel, model: modelNum, type: 'model' });
+                    matches.push({
+                        title: `🎯 النموذج ${modelNum} (للمستوى الحالي)`,
+                        level: currentLevel,
+                        model: modelNum,
+                        type: 'model'
+                    });
                 }
             }
 
             let uniqueMatches = [];
             let seen = new Set();
             matches.forEach(m => {
-                if(!seen.has(m.title)) { seen.add(m.title); uniqueMatches.push(m); }
+                if(!seen.has(m.title)) {
+                    seen.add(m.title);
+                    uniqueMatches.push(m);
+                }
             });
 
             if(uniqueMatches.length > 0) {
@@ -878,6 +1030,7 @@
                     div.onclick = () => {
                         dropdown.style.display = 'none';
                         document.getElementById('smartSearch').value = '';
+                        
                         if(m.type === 'surah') {
                             selectedSurahObjForModal = m;
                             document.getElementById('modalSurahTitle').innerText = `سورة ${m.surahName}`;
@@ -898,13 +1051,14 @@
                 });
             } else {
                 dropdown.style.display = 'block';
-                dropdown.innerHTML = `<div class="search-result-item" style="color:#888;">لم يتم العثور على نتيجة.</div>`;
+                dropdown.innerHTML = `<div class="search-result-item" style="color:#888;">لم يتم العثور على نتيجة. جرب اسم سورة، أو (المستوى 5)، أو (نموذج 2)</div>`;
             }
         }
 
         function selectPathFromModal(pathChoice) {
             if(!selectedSurahObjForModal) return;
             let targetLevel = selectedSurahObjForModal.level;
+            
             document.getElementById('pathChoiceModal').style.display = 'none';
             loadPartsGrid(pathChoice);
             openLevelDetails(targetLevel);
@@ -958,22 +1112,18 @@
                 mBox.innerText = 'نموذج ' + j;
                 mBox.id = `model_${currentPath}_lvl_${levelNum}_mod_${j}`; 
                 
-                if (cloudUserData.testedModels && cloudUserData.testedModels[mBox.id] === 'tested') {
+                if (localStorage.getItem(mBox.id) === 'tested') {
                     mBox.classList.add('tested');
                     mBox.innerText = 'نموذج ' + j + ' (تم)';
                 }
 
-                mBox.onclick = async (e) => {
+                mBox.onclick = (e) => {
                     document.querySelectorAll('.box').forEach(b => b.classList.remove('active'));
                     let currentTarget = e.currentTarget;
                     currentTarget.classList.add('tested');
                     currentTarget.classList.add('active');
                     currentTarget.innerText = 'نموذج ' + j + ' (تم)';
-                    
-                    if(!cloudUserData.testedModels) cloudUserData.testedModels = {};
-                    cloudUserData.testedModels[currentTarget.id] = 'tested';
-                    await saveUserDataToCloud();
-
+                    localStorage.setItem(currentTarget.id, 'tested');
                     showClips(j);
                 };
                 modelsGrid.appendChild(mBox);
@@ -1048,7 +1198,7 @@
         function addWarningToStudent() {
             totalWarnings++;
             totalRemainingGrade = Math.max(0, totalRemainingGrade - 1);
-            alert(`⚠️ تم تسجيل تنبيه للطالبة. تم خصم درجة واحدة (المتبقي: ${totalRemainingGrade}/100).`);
+            alert(`⚠️ تم تسجيل تنبيه/خطأ للطالبة. تم خصم درجة واحدة من رصيد الدرجة الكلي (المتبقي: ${totalRemainingGrade}/100).`);
             updateGradeUI();
         }
 
@@ -1080,8 +1230,9 @@
             }
         }
 
-        async function calculateAndShowFinalResult() {
+        function calculateAndShowFinalResult() {
             let finalGrade = Math.max(0, totalRemainingGrade);
+
             let dataSource = (currentPath === 'asc') ? pathAscData : pathDescData;
             let lvlTitle = dataSource[currentLevel].title;
             let studentName = document.getElementById('studentNameInput').value.trim() || "طالبة غير مسماة";
@@ -1093,19 +1244,22 @@
             document.getElementById('resFinalGrade').innerText = finalGrade;
 
             let statusEl = document.getElementById('resStatus');
-            let statusText = finalGrade >= 60 ? "اجتازت بنجاح 🎉" : "لم تجتز الاختبار";
-            statusEl.innerText = statusText;
-            statusEl.style.color = finalGrade >= 60 ? "#27ae60" : "#e74c3c";
+            let statusText = "اجتازت بنجاح 🎉";
+            if (finalGrade >= 60) {
+                statusEl.innerText = statusText;
+                statusEl.style.color = "#27ae60";
+            } else {
+                statusText = "لم تجتز الاختبار";
+                statusEl.innerText = statusText;
+                statusEl.style.color = "#e74c3c";
+            }
 
-            await saveResultToCloudArchive(studentName, lvlTitle + ' (نموذج ' + currentModel + ')', finalGrade, statusText);
-            
-            // إظهار إشعار التطبيق بانهاء الاختبار وحفظ النتيجة باسم الطالبة
-            showAppNotification("حفظ النتيجة", `تم إنهاء اختبار ${studentName} وحفظت النتيجة`);
-
+            saveResultToArchive(studentName, lvlTitle + ' (نموذج ' + currentModel + ')', finalGrade, statusText);
             showPage('resultPage');
         }
 
-        async function saveResultToCloudArchive(name, level, grade, status) {
+        function saveResultToArchive(name, level, grade, status) {
+            let records = JSON.parse(localStorage.getItem('teacher_students_results') || '[]');
             let record = {
                 id: Date.now(),
                 name: name,
@@ -1114,9 +1268,8 @@
                 status: status,
                 date: new Date().toLocaleDateString('ar-SA')
             };
-            if(!cloudUserData.results) cloudUserData.results = [];
-            cloudUserData.results.push(record);
-            await saveUserDataToCloud();
+            records.push(record);
+            localStorage.setItem('teacher_students_results', JSON.stringify(records));
         }
 
         function downloadCurrentStudentReportFile() {
@@ -1125,7 +1278,7 @@
             let finalGrade = document.getElementById('resFinalGrade').innerText;
             let status = document.getElementById('resStatus').innerText;
 
-            let content = `--- تقرير اختبار القرآن الكريم الرسمي ---\n` +
+            let content = `--- تقرير اختبار القرآن الكريم الرسمى ---\n` +
                           `اسم الطالبة: ${studentName}\n` +
                           `المستوى: ${levelTitle}\n` +
                           `الدرجة النهائية (من 100): ${finalGrade} / 100\n` +
@@ -1137,13 +1290,14 @@
             link.href = URL.createObjectURL(blob);
             link.download = `نتيجة_الطالبة_${studentName.replace(/\s+/g, '_')}.txt`;
             link.click();
+            alert("تم تنزيل ملف النتيجة على جهازك بنجاح!");
         }
 
         function loadResultsArchiveUI() {
-            let records = cloudUserData.results || [];
+            let records = JSON.parse(localStorage.getItem('teacher_students_results') || '[]');
             let tbody = document.getElementById('archiveTableBody');
             if(records.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" style="color: #777;">لا توجد نتائج مسجلة سحابياً حتى الآن.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" style="color: #777;">لا توجد نتائج مسجلة حتى الآن.</td></tr>`;
                 return;
             }
             tbody.innerHTML = '';
@@ -1161,7 +1315,7 @@
         }
 
         function downloadSingleRecord(index) {
-            let records = cloudUserData.results || [];
+            let records = JSON.parse(localStorage.getItem('teacher_students_results') || '[]');
             let rec = records[index];
             if(!rec) return;
 
@@ -1174,11 +1328,12 @@
         }
 
         function downloadAllStudentsFiles() {
-            let records = cloudUserData.results || [];
+            let records = JSON.parse(localStorage.getItem('teacher_students_results') || '[]');
             if(records.length === 0) {
-                alert("لا توجد نتائج طالبات مسجلة للتحميل.");
+                alert("لا توجد أي نتائج طالبات مسجلة للتحميل حالياً.");
                 return;
             }
+
             records.forEach((rec, index) => {
                 setTimeout(() => {
                     let content = `=== سجل تقرير رسمي ===\nاسم الطالبة: ${rec.name}\nالمستوى: ${rec.level}\nالدرجة النهائية من 100: ${rec.grade}\nالحالة: ${rec.status}\nتاريخ الاختبار: ${rec.date}`;
@@ -1189,13 +1344,15 @@
                     link.click();
                 }, index * 400);
             });
-            alert(`جاري تنزيل ملفات جميع الطالبات السحابية (${records.length} طالبات).`);
+
+            alert(`جاري تنزيل ملفات جميع الطالبات (${records.length} طالبات) متفرقة على جهازك الآن.`);
         }
 
         function startExamTimer() {
             if(timerInterval) clearInterval(timerInterval);
             let timeLeft = 120;
             const timerDisplay = document.getElementById('examTimer');
+            
             timerInterval = setInterval(() => {
                 let minutes = Math.floor(timeLeft / 60);
                 let seconds = timeLeft % 60;
@@ -1208,20 +1365,20 @@
             }, 1000);
         }
 
-        async function toggleFavoriteCurrentClip() {
-            if(!cloudUserData.favorites) cloudUserData.favorites = [];
+        function toggleFavoriteCurrentClip() {
+            let favs = JSON.parse(localStorage.getItem('user_favorites') || '[]');
             let currentItem = document.getElementById('selectedPartTitle').innerText + ' - ' + document.getElementById('clipTitle').innerText;
-            if(!cloudUserData.favorites.includes(currentItem)) {
-                cloudUserData.favorites.push(currentItem);
-                await saveUserDataToCloud();
-                alert("تم إضافة للمفضلة وحفظها سحابياً بنجاح!");
+            if(!favs.includes(currentItem)) {
+                favs.push(currentItem);
+                localStorage.setItem('user_favorites', JSON.stringify(favs));
+                alert("تم إضافة للمفضلة بنجاح!");
             } else {
                 alert("المقطع موجود بالفعل في المفضلة.");
             }
         }
 
         function loadFavoritesUI() {
-            let favs = cloudUserData.favorites || [];
+            let favs = JSON.parse(localStorage.getItem('user_favorites') || '[]');
             let listContainer = document.getElementById('favoritesList');
             if(favs.length === 0) {
                 listContainer.innerHTML = '<p style="color: #888;">لا توجد مقاطع مفضلة مضافة حالياً.</p>';
@@ -1236,18 +1393,18 @@
             });
         }
 
-        async function removeFavorite(index) {
-            if(!cloudUserData.favorites) cloudUserData.favorites = [];
-            cloudUserData.favorites.splice(index, 1);
-            await saveUserDataToCloud();
+        function removeFavorite(index) {
+            let favs = JSON.parse(localStorage.getItem('user_favorites') || '[]');
+            favs.splice(index, 1);
+            localStorage.setItem('user_favorites', JSON.stringify(favs));
             loadFavoritesUI();
         }
 
         function updateStatsData() {
             let completed = 0;
-            let testedModels = cloudUserData.testedModels || {};
-            for(let key in testedModels) {
-                if(testedModels[key] === 'tested') {
+            for(let i=0; i<localStorage.length; i++) {
+                let key = localStorage.key(i);
+                if(key && key.includes('_mod_') && localStorage.getItem(key) === 'tested') {
                     completed++;
                 }
             }
