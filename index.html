@@ -12,6 +12,12 @@
     <meta name="apple-mobile-web-app-title" content="اختبارات القرآن">
     <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%A7%D8%AE%D8%AA%D8%A8%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85%22%2C%22short_name%22%3A%22%D8%A7%D8%AE%D8%AA%D8%A8%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23fdfbf7%22%2C%22theme_color%22%3A%22%231e4d2b%22%7D">
 
+    <!-- استدعاء خطوط عربية فاخرة للشهادة والقرآن -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- مكتبة تحويل الشهادة إلى صورة PNG عالية الجودة -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
     <!-- استدعاء مكتبات فايربيس للإصدار المتوافق مع المتصفح مباشرة -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
@@ -21,6 +27,7 @@
         :root {
             --primary-green: #1e4d2b;
             --gold-accent: #d4af37;
+            --gold-dark: #9a7d0a;
             --bg-color: #fdfbf7;
             --text-color: #333333;
             --card-bg: #ffffff;
@@ -66,7 +73,7 @@
         .page {
             display: none;
             width: 100%;
-            max-width: 600px;
+            max-width: 650px;
             padding: 20px;
             text-align: center;
             box-sizing: border-box;
@@ -86,7 +93,7 @@
 
         .top-bar {
             width: 100%;
-            max-width: 600px;
+            max-width: 650px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -394,7 +401,6 @@
             text-align: center;
         }
 
-        /* أزرار التبديل بين المصحف العادي ومصحف التجويد */
         .mushaf-switcher {
             display: flex;
             gap: 10px;
@@ -421,7 +427,6 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.15);
         }
 
-        /* حاوية عرض المصحف مباشرة داخل التطبيق */
         .quran-image-container {
             width: 100%;
             background: #fff;
@@ -523,6 +528,217 @@
             overflow: hidden;
             text-align: right;
         }
+
+        /* ========================================== */
+        /* تصميم شهادة الاجتياز والتقدير الفاخرة      */
+        /* ========================================== */
+        .certificate-wrapper {
+            background: #ffffff;
+            color: #1a1a1a;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+            margin: 15px auto;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid #b7950b;
+        }
+
+        .certificate-inner-border {
+            border: 2px solid #d4af37;
+            padding: 25px 35px;
+            position: relative;
+            background: radial-gradient(circle, #ffffff 60%, #fcf8eb 100%);
+        }
+
+        /* الأعمدة الزخرفية الجانبية المستوحاة من الصورة */
+        .cert-side-ornament {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 28px;
+            background-color: #7d6608;
+            background-image: repeating-linear-gradient(
+                45deg,
+                rgba(212, 175, 55, 0.35) 0px,
+                rgba(212, 175, 55, 0.35) 6px,
+                transparent 6px,
+                transparent 12px
+            ),
+            repeating-linear-gradient(
+                -45deg,
+                rgba(212, 175, 55, 0.35) 0px,
+                rgba(212, 175, 55, 0.35) 6px,
+                transparent 6px,
+                transparent 12px
+            );
+            border-left: 2px solid #d4af37;
+            border-right: 2px solid #d4af37;
+        }
+        .cert-side-right { right: 0; }
+        .cert-side-left { left: 0; }
+
+        .cert-header-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #1e4d2b;
+            font-weight: bold;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+
+        .cert-quran-verse {
+            font-family: 'Amiri Quran', serif;
+            font-size: 1.55rem;
+            color: #2c2208;
+            margin: 5px 0 10px 0;
+        }
+
+        .cert-main-title {
+            font-family: 'Amiri', serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #1e4d2b;
+            margin: 5px 0 12px 0;
+            letter-spacing: 0.5px;
+        }
+
+        .cert-intro-text {
+            font-size: 1rem;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .cert-student-name {
+            font-family: 'Amiri', serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #000000;
+            margin: 8px 0 14px 0;
+            border-bottom: 1px dashed #d4af37;
+            display: inline-block;
+            padding: 0 20px 4px 20px;
+        }
+
+        .cert-details-box {
+            border: 1.5px solid #c5a028;
+            background: rgba(255, 253, 245, 0.9);
+            border-radius: 10px;
+            padding: 12px 18px;
+            margin: 10px auto 15px auto;
+            max-width: 85%;
+            box-shadow: inset 0 0 8px rgba(212, 175, 55, 0.15);
+        }
+
+        .cert-details-box p {
+            margin: 5px 0;
+            font-size: 1rem;
+            color: #222;
+            font-weight: 600;
+        }
+
+        .cert-date-line {
+            font-size: 0.85rem;
+            color: #555;
+            margin: 10px 0 18px 0;
+        }
+
+        .cert-footer-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 25px;
+            margin-top: 10px;
+        }
+
+        .cert-gold-seal {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #f9e79f 15%, #d4af37 65%, #9a7d0a 100%);
+            border: 3px double #fff;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #4a3800;
+            font-size: 0.7rem;
+            font-weight: bold;
+            line-height: 1.2;
+            text-align: center;
+        }
+
+        .cert-signature-box {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #333;
+        }
+
+        .cert-sig-line {
+            font-family: 'Reem Kufi', cursive;
+            font-size: 1.2rem;
+            color: #1e4d2b;
+            border-bottom: 1px solid #777;
+            padding: 0 18px 2px 18px;
+            margin-bottom: 4px;
+        }
+
+        .cert-action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .btn-download-img {
+            flex: 1;
+            background-color: #2980b9;
+            color: white;
+            border: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-download-img:hover { background-color: #1f618d; }
+
+        .btn-print-cert {
+            flex: 1;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-print-cert:hover { background-color: #1e8449; }
+
+        /* تنسيق خاص عند طباعة الشهادة لإخفاء كل عناصر التطبيق والإبقاء على الشهادة فقط */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificateCaptureArea, #certificateCaptureArea * {
+                visibility: visible;
+            }
+            #certificateCaptureArea {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                box-shadow: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -619,7 +835,7 @@
     <div id="resultsArchivePage" class="page">
         <button class="back-btn" onclick="showPage('homePage')">⬅ عودة للرئيسية</button>
         <h2>سجل وتحميل نتائج الطالبات</h2>
-        <p style="color: #7f8c8d; font-size: 0.9rem;">يمكنك متابعة النتائج المرصودة وتحميل ملفات الطالبات أو تنزيل جميع الملفات دفعة واحدة.</p>
+        <p style="color: #7f8c8d; font-size: 0.9rem;">يمكنك متابعة النتائج المرصودة وعرض الشهادة أو تحميل ملفات الطالبات.</p>
         
         <button class="action-btn-success" style="background-color: #2980b9; margin-bottom: 15px;" onclick="downloadAllStudentsFiles()">📥 تحميل نتائج جميع الطالبات (ملفات منفصلة TXT)</button>
 
@@ -630,8 +846,8 @@
                         <th>اسم الطالبة</th>
                         <th>المستوى / السورة</th>
                         <th>الدرجة</th>
-                        <th>الحالة</th>
-                        <th>تحميل فردي</th>
+                        <th>الشهادة</th>
+                        <th>ملف نصي</th>
                     </tr>
                 </thead>
                 <tbody id="archiveTableBody">
@@ -651,7 +867,6 @@
         </div>
     </div>
 
-    <!-- صفحة اختيار سورة واحدة -->
     <div id="singleSurahPage" class="page">
         <button class="back-btn" onclick="showPage('pathSelectionPage')">⬅ عودة للمسارات</button>
         <h2>اختبار سورة واحدة فقط</h2>
@@ -659,9 +874,7 @@
         
         <div style="max-width: 400px; margin: 0 auto; text-align: right;">
             <label style="font-weight: bold; color: var(--primary-green); display: block; margin-bottom: 8px;">اختر السورة:</label>
-            <select id="singleSurahSelect" class="select-field" style="margin-bottom: 20px;">
-                <!-- يتم تعبئة جميع سور القرآن برمجياً هنا -->
-            </select>
+            <select id="singleSurahSelect" class="select-field" style="margin-bottom: 20px;"></select>
             <button class="action-btn-success" style="padding: 15px; font-size: 1.1rem;" onclick="startSingleSurahExam()">عرض النماذج والبدء بالاختبار</button>
         </div>
     </div>
@@ -711,7 +924,6 @@
             
             <button class="action-btn-success" style="background-color: var(--gold-accent); margin-bottom: 15px;" onclick="toggleFavoriteCurrentClip()">⭐ إضافة للمفضلة</button>
 
-            <!-- زر التبديل بين المصحف العادي ومصحف التجويد -->
             <div class="mushaf-switcher">
                 <button class="switcher-btn active-mushaf" id="btnNormal" onclick="switchMushafType('normal')">📖 مصحف عادي</button>
                 <button class="switcher-btn" id="btnTajweed" onclick="switchMushafType('tajweed')">🎨 مصحف تجويد ملون</button>
@@ -726,22 +938,59 @@
         </div>
     </div>
 
+    <!-- صفحة النتيجة النهائية + الشهادة الرسمية المزخرفة -->
     <div id="resultPage" class="page">
-        <button class="back-btn" onclick="showPage('detailView')">⬅ عودة للاختبار</button>
-        <h2>تقرير نتيجة الاختبار النهائي</h2>
-        
-        <div class="stats-card" style="text-align: right;">
-            <h3>بيانات التقرير المعتمد</h3>
-            <p><strong>اسم الطالبة:</strong> <span id="resStudentName">-</span></p>
-            <p><strong>المستوى / السورة:</strong> <span id="resLevelTitle">-</span></p>
-            <p><strong>النموذج المستخدم:</strong> <span id="resModelNum">-</span></p>
-            <p><strong>إجمالي التنبيهات والأخطاء:</strong> <span id="resWarningsCount">0</span></p>
-            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 15px 0;">
-            <p style="font-size: 1.3rem;"><strong>الدرجة النهائية المتبقية من 100:</strong> <span id="resFinalGrade" style="color: var(--primary-green);">100</span> / 100</p>
-            <p><strong>حالة الاجتياز:</strong> <span id="resStatus" style="font-weight: bold; color: #27ae60;">اجتازت بنجاح</span></p>
+        <button class="back-btn" onclick="showPage('homePage')">⬅ عودة للرئيسية</button>
+        <h2 style="margin-bottom: 5px;">تقرير النتيجة وشهادة الاجتياز</h2>
+        <p style="color: #7f8c8d; font-size: 0.9rem; margin-top: 0;">تم إصدار الشهادة تلقائياً وهي جاهزة للتحميل أو الطباعة</p>
+
+        <!-- قالب الشهادة الرسمية المطابق للتصميم الفاخر -->
+        <div id="certificateCaptureArea" class="certificate-wrapper">
+            <div class="cert-side-ornament cert-side-right"></div>
+            <div class="cert-side-ornament cert-side-left"></div>
+            
+            <div class="certificate-inner-border">
+                <div class="cert-header-logo">
+                    <span>🕌 برنامج اختبارات القرآن الكريم</span>
+                </div>
+                
+                <div class="cert-quran-verse">﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾</div>
+                
+                <div class="cert-main-title">شَهَادَةُ اجْتِيَازٍ وَتَقْدِيرٍ</div>
+                
+                <div class="cert-intro-text">يشهد برنامج اختبارات القرآن الكريم بأن الطالبة المتميزة:</div>
+                
+                <div class="cert-student-name" id="certStudentName">اسم الطالبة</div>
+                
+                <div class="cert-details-box">
+                    <p>قد أتمّت اختبار [<span id="certLevelTitle">سورة البقرة</span>] بنجاح وتفوق.</p>
+                    <p>التقدير النهائي: [<span id="certStatusText" style="color: #1e4d2b;">اجتازت بنجاح 🎉</span>]</p>
+                    <p>الدرجة المكتسبة: <span id="certFinalGrade">100</span> / 100</p>
+                </div>
+                
+                <div class="cert-date-line" id="certDateText">تاريخ الإصدار: --/--/----</div>
+                
+                <div class="cert-footer-row">
+                    <div class="cert-gold-seal">
+                        <span>معتمد</span>
+                        <span>البرنامج</span>
+                    </div>
+                    
+                    <div class="cert-signature-box">
+                        <div class="cert-sig-line" id="certTeacherName">معلمة الحلقة</div>
+                        <div>المُعتمِد / التوقيع</div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <button class="action-btn-success" onclick="downloadCurrentStudentReportFile()">💾 تحميل تقرير الطالبة مباشرة (ملف TXT)</button>
+        <!-- أزرار التحكم بالشهادة -->
+        <div class="cert-action-buttons">
+            <button class="btn-download-img" onclick="downloadCertificateAsImage()">🖼️ تحميل كصورة</button>
+            <button class="btn-print-cert" onclick="window.print()">🖨️ طباعة أو حفظ PDF</button>
+        </div>
+
+        <button class="action-btn-success" style="background-color: #7f8c8d; margin-top: 12px;" onclick="downloadCurrentStudentReportFile()">📄 تحميل التقرير النصي (ملف TXT)</button>
     </div>
 
     <div class="bottom-nav">
@@ -794,6 +1043,7 @@
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const googleProvider = new firebase.auth.GoogleAuthProvider();
+        let currentTeacherName = "معلمة القرآن";
 
         window.loginWithGoogle = function() {
             auth.signInWithPopup(googleProvider).catch((error) => {
@@ -824,8 +1074,9 @@
 
         auth.onAuthStateChanged((user) => {
             if (user) {
-                document.getElementById("topUserGreeting").textContent = user.displayName;
-                document.getElementById("settingUserName").textContent = user.displayName;
+                currentTeacherName = user.displayName || "معلمة القرآن";
+                document.getElementById("topUserGreeting").textContent = currentTeacherName;
+                document.getElementById("settingUserName").textContent = currentTeacherName;
                 document.getElementById("settingUserEmail").textContent = user.email || "غير متوفر";
                 document.getElementById("subscription-status-badge").textContent = "حالة الاشتراك: فعال (عبر متجر سلة)";
 
@@ -865,7 +1116,6 @@
         let isSingleSurahMode = false;
         let selectedSingleSurah = { id: 1, name: "الفاتحة", start: 1, end: 1 };
 
-        // جميع سور القرآن الكريم (114 سورة) مع أرقام صفحات بدايتها ونهايتها
         const allSurahsPagesMap = [
             { id: 1, name: "الفاتحة", start: 1, end: 1 }, { id: 2, name: "البقرة", start: 2, end: 49 },
             { id: 3, name: "آل عمران", start: 50, end: 76 }, { id: 4, name: "النساء", start: 77, end: 106 },
@@ -957,7 +1207,6 @@
             const modelsGrid = document.getElementById('modelsGrid');
             modelsGrid.innerHTML = '';
             
-            // 10 نماذج معتمدة كما طلبتِ
             for (let j = 1; j <= 10; j++) {
                 let mBox = document.createElement('div');
                 mBox.className = 'box';
@@ -991,7 +1240,6 @@
             document.getElementById('clipsSection').style.display = 'block';
             document.getElementById('quranDisplayBox').style.display = 'none';
             
-            // 6 أسئلة ثابتة كما طلبتِ
             maxClipsTotal = 6;
             document.getElementById('clipsCountText').innerText = `مقاطع الاختبار لسورة ${selectedSingleSurah.name} (عدد الأسئلة النظامي: ${maxClipsTotal}):`;
             
@@ -1018,7 +1266,6 @@
                 totalWarnings = 0;
             }
 
-            // حساب رقم الصفحة داخل السورة المختارة وتوزيع الأسئلة الـ 6 عليها
             let totalPages = selectedSingleSurah.end - selectedSingleSurah.start + 1;
             let offset = Math.floor(((clipNum - 1) / maxClipsTotal) * totalPages) + ((currentModel - 1) % Math.max(1, totalPages));
             currentActivePageNumber = selectedSingleSurah.start + (offset % totalPages);
@@ -1529,7 +1776,7 @@
             
             let btn = document.getElementById('nextQuestionBtn');
             if(currentClipIndex === maxClipsTotal) {
-                btn.innerText = "📋 إنهاء الاختبار وعرض النتيجة النهائية للـ 100";
+                btn.innerText = "📋 إنهاء الاختبار وإصدار الشهادة الرسمية";
             } else {
                 btn.innerText = `💾 حفظ الانتقال للسؤال التالي (${currentClipIndex + 1}/${maxClipsTotal})`;
             }
@@ -1558,28 +1805,47 @@
                 : ((currentPath === 'asc') ? pathAscData[currentLevel].title : pathDescData[currentLevel].title);
             let studentName = document.getElementById('studentNameInput').value.trim() || "طالبة غير مسماة";
 
-            document.getElementById('resStudentName').innerText = studentName;
-            document.getElementById('resLevelTitle').innerText = lvlTitle;
-            document.getElementById('resModelNum').innerText = "نموذج " + currentModel;
-            document.getElementById('resWarningsCount').innerText = totalWarnings;
-            document.getElementById('resFinalGrade').innerText = finalGrade;
+            let statusText = (finalGrade >= 60) ? "اجتازت بنجاح 🎉" : "لم تجتز الاختبار";
+            let todayDate = new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
 
-            let statusEl = document.getElementById('resStatus');
-            let statusText = "اجتازت بنجاح 🎉";
-            if (finalGrade >= 60) {
-                statusEl.innerText = statusText;
-                statusEl.style.color = "#27ae60";
-            } else {
-                statusText = "لم تجتز الاختبار";
-                statusEl.innerText = statusText;
-                statusEl.style.color = "#e74c3c";
-            }
-
-            saveResultToArchive(studentName, lvlTitle + ' (نموذج ' + currentModel + ')', finalGrade, statusText);
+            populateCertificateUI(studentName, lvlTitle, finalGrade, statusText, todayDate);
+            saveResultToArchive(studentName, lvlTitle + ' (نموذج ' + currentModel + ')', finalGrade, statusText, todayDate);
             showPage('resultPage');
         }
 
-        function saveResultToArchive(name, level, grade, status) {
+        function populateCertificateUI(studentName, lvlTitle, finalGrade, statusText, dateStr) {
+            document.getElementById('certStudentName').innerText = studentName;
+            document.getElementById('certLevelTitle').innerText = lvlTitle;
+            document.getElementById('certFinalGrade').innerText = finalGrade;
+            
+            let statusEl = document.getElementById('certStatusText');
+            statusEl.innerText = statusText;
+            statusEl.style.color = (finalGrade >= 60) ? "#1e4d2b" : "#c0392b";
+
+            document.getElementById('certDateText').innerText = `تاريخ الإصدار: ${dateStr}`;
+            document.getElementById('certTeacherName').innerText = currentTeacherName;
+        }
+
+        // تحميل الشهادة كصورة PNG عالية الجودة باستخدام html2canvas
+        function downloadCertificateAsImage() {
+            const certElement = document.getElementById('certificateCaptureArea');
+            const studentName = document.getElementById('certStudentName').innerText.trim().replace(/\s+/g, '_');
+
+            html2canvas(certElement, {
+                scale: 2.5,
+                useCORS: true,
+                backgroundColor: "#ffffff"
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `شهادة_اجتياز_${studentName}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }).catch(err => {
+                alert("حدث خطأ أثناء حفظ الصورة، يمكنكِ استخدام زر الطباعة أو الحفظ كـ PDF.");
+            });
+        }
+
+        function saveResultToArchive(name, level, grade, status, date) {
             let records = JSON.parse(localStorage.getItem('teacher_students_results') || '[]');
             let record = {
                 id: Date.now(),
@@ -1587,17 +1853,17 @@
                 level: level,
                 grade: grade,
                 status: status,
-                date: new Date().toLocaleDateString('ar-SA')
+                date: date || new Date().toLocaleDateString('ar-SA')
             };
             records.push(record);
             localStorage.setItem('teacher_students_results', JSON.stringify(records));
         }
 
         function downloadCurrentStudentReportFile() {
-            let studentName = document.getElementById('resStudentName').innerText;
-            let levelTitle = document.getElementById('resLevelTitle').innerText;
-            let finalGrade = document.getElementById('resFinalGrade').innerText;
-            let status = document.getElementById('resStatus').innerText;
+            let studentName = document.getElementById('certStudentName').innerText;
+            let levelTitle = document.getElementById('certLevelTitle').innerText;
+            let finalGrade = document.getElementById('certFinalGrade').innerText;
+            let status = document.getElementById('certStatusText').innerText;
 
             let content = `--- تقرير اختبار القرآن الكريم الرسمى ---\n` +
                           `اسم الطالبة: ${studentName}\n` +
@@ -1628,11 +1894,20 @@
                     <td>${rec.name}</td>
                     <td>${rec.level}</td>
                     <td><b>${rec.grade}</b> / 100</td>
-                    <td style="color:${rec.grade >= 60 ? '#27ae60':'#e74c3c'}">${rec.status}</td>
-                    <td><button style="background:var(--primary-green); color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;" onclick="downloadSingleRecord(${index})">تحميل ملف TXT</button></td>
+                    <td><button style="background:var(--gold-accent); color:white; border:none; padding:5px 8px; border-radius:4px; cursor:pointer; font-weight:bold;" onclick="openArchivedCertificate(${index})">🏅 عرض الشهادة</button></td>
+                    <td><button style="background:var(--primary-green); color:white; border:none; padding:5px 8px; border-radius:4px; cursor:pointer;" onclick="downloadSingleRecord(${index})">TXT</button></td>
                 `;
                 tbody.appendChild(tr);
             });
+        }
+
+        function openArchivedCertificate(index) {
+            let records = JSON.parse(localStorage.getItem('teacher_students_results') || '[]');
+            let rec = records[index];
+            if(!rec) return;
+
+            populateCertificateUI(rec.name, rec.level, rec.grade, rec.status, rec.date);
+            showPage('resultPage');
         }
 
         function downloadSingleRecord(index) {
