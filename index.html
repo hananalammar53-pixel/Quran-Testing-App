@@ -394,7 +394,7 @@
             text-align: center;
         }
 
-        /* أزرار التبديل بين المصحف العادي ومصحف التجويد الملون */
+        /* أزرار التبديل بين المصحف العادي ومصحف التجويد */
         .mushaf-switcher {
             display: flex;
             gap: 10px;
@@ -1243,11 +1243,11 @@
             let imgElement = document.getElementById('quranPageImg');
 
             if(currentMushafMode === 'tajweed') {
-                // مصحف التجويد الملون من أرشيف المستودعات المباشرة (Quran Tajweed Images)
-                imgElement.src = `https://everyayah.com/data/images_png/tajweed/${paddedPageNum}.png`;
+                // رابط خاص ومباشر لصور مصحف التجويد الملون المعتمد
+                imgElement.src = `https://quran-images-api.herokuapp.com/tajweed/${currentActivePageNumber}.png`;
                 imgElement.onerror = function() {
-                    // رابط بديل احتياطي في حال عدم التحميل
-                    this.src = `https://quran-tajweed.com/images/pages/${currentActivePageNumber}.png`;
+                    // رابط بديل رسومي آمن آخر لمصحف التجويد الملون
+                    this.src = `https://www.quran-tajweed.com/images/pages/${currentActivePageNumber}.jpg`;
                 };
             } else {
                 // المصحف العادي بالرسم العثماني
