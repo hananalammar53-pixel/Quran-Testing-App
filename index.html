@@ -433,6 +433,7 @@
             text-align: center;
             min-height: 400px;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
         }
@@ -693,7 +694,7 @@
             
             <button class="action-btn-success" style="background-color: var(--gold-accent); margin-bottom: 15px;" onclick="toggleFavoriteCurrentClip()">⭐ إضافة للمفضلة</button>
 
-            <!-- زر التبديل بين المصحف العادي ومصحف التجويد الملون -->
+            <!-- زر التبديل بين المصحف العادي ومصحف التجويد -->
             <div class="mushaf-switcher">
                 <button class="switcher-btn active-mushaf" id="btnNormal" onclick="switchMushafType('normal')">📖 مصحف عادي</button>
                 <button class="switcher-btn" id="btnTajweed" onclick="switchMushafType('tajweed')">🎨 مصحف تجويد ملون</button>
@@ -703,6 +704,7 @@
             
             <div class="quran-image-container">
                 <img id="quranPageImg" src="" alt="صفحة المصحف الشريف" onerror="handleImageError(this)">
+                <p id="imageLoadingMsg" style="color: #666; font-size: 0.9rem; margin-top: 10px; display: none;">جاري تحميل الصفحة...</p>
             </div>
         </div>
     </div>
@@ -1245,20 +1247,21 @@
         function updateQuranImageView() {
             let paddedPageNum = String(currentActivePageNumber).padStart(3, '0');
             let imgElement = document.getElementById('quranPageImg');
+            let loadingMsg = document.getElementById('imageLoadingMsg');
 
-            // إعادة تعيين محاولة القراءة لضمان عمل الرابط البديل تلقائياً
+            loadingMsg.style.display = 'block';
+            imgElement.style.opacity = '0.3';
             imgElement.dataset.fallbackIndex = "0";
 
             if(currentMushafMode === 'tajweed') {
-                // روابط مصحف التجويد الملون الرسمية والمختبرة
-                imgElement.src = `https://everyayah.com/data/images_png/tajweed/${paddedPageNum}.png`;
+                // مستودع قورآن هب الموثوق لصور صفحات التجويد
+                imgElement.src = `https://raw.githubusercontent.com/QuranHub/quran-pages-images/main/tajweed/${currentActivePageNumber}.png`;
             } else {
-                // المصحف العادي بالرسم العثماني
+                // المصحف العادي
                 imgElement.src = `https://android.quran.com/data/width_1024/page${paddedPageNum}.png`;
             }
         }
 
-        // نظام احتياطي ذكي تلقائي لتبديل روابط الصور في حال واجه المتصفح أي حظر
         function handleImageError(img) {
             let paddedPageNum = String(currentActivePageNumber).padStart(3, '0');
             let currentIndex = parseInt(img.dataset.fallbackIndex || "0");
@@ -1266,20 +1269,34 @@
             if (currentMushafMode === 'tajweed') {
                 if (currentIndex === 0) {
                     img.dataset.fallbackIndex = "1";
-                    img.src = `https://quran-images-api.herokuapp.com/tajweed/${currentActivePageNumber}.png`;
+                    // رابط بديل مباشر لمصحف التجويد الملون
+                    img.src = `https://everyayah.com/data/quranpngs/tajweed_${currentActivePageNumber}.png`;
                 } else if (currentIndex === 1) {
                     img.dataset.fallbackIndex = "2";
                     img.src = `https://www.quran-tajweed.com/images/pages/${currentActivePageNumber}.jpg`;
                 } else {
-                    img.alt = "عذراً، تعذر تحميل صفحة مصحف التجويد الملون حالياً.";
+                    document.getElementById('imageLoadingMsg').innerText = "عذراً، تعذر جلب صفحة التجويد الملون. تأكد من اتصال الإنترنت.";
                 }
             } else {
                 if (currentIndex === 0) {
                     img.dataset.fallbackIndex = "1";
                     img.src = `https://quran.com/images/pages/page${paddedPageNum}.png`;
+                } else {
+                    document.getElementById('imageLoadingMsg').innerText = "تعذر تحميل الصفحة العادية.";
                 }
             }
         }
+
+        // عند نجاح تحميل الصورة نخفي رسالة التحميل ونظهر الصفحة بوضوح
+        document.addEventListener("DOMContentLoaded", () => {
+            const imgElement = document.getElementById('quranPageImg');
+            if(imgElement) {
+                imgElement.onload = function() {
+                    document.getElementById('imageLoadingMsg').style.display = 'none';
+                    this.style.opacity = '1';
+                };
+            }
+        });
 
         function addWarningToStudent() {
             totalWarnings++;
