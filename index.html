@@ -12,6 +12,9 @@
     <meta name="apple-mobile-web-app-title" content="اختبارات القرآن">
     <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%A7%D8%AE%D8%AA%D8%A8%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85%22%2C%22short_name%22%3A%22%D8%A7%D8%AE%D8%AA%D8%A8%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23fdfbf7%22%2C%22theme_color%22%3A%22%231e4d2b%22%7D">
 
+    <!-- استدعاء خط القرآن العثماني الرسمي -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet">
+
     <!-- استدعاء مكتبات فايربيس للإصدار المتوافق مع المتصفح مباشرة -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
@@ -134,7 +137,7 @@
             margin-bottom: 15px;
         }
 
-        .search-bar, .input-field {
+        .search-bar, .input-field, .select-field {
             width: 100%;
             padding: 12px;
             border-radius: 8px;
@@ -394,54 +397,27 @@
             text-align: center;
         }
 
-        /* أزرار التبديل بين المصحف العادي ومصحف التجويد */
-        .mushaf-switcher {
-            display: flex;
-            gap: 10px;
-            margin: 15px 0;
-            width: 100%;
-        }
-        .switcher-btn {
-            flex: 1;
-            padding: 12px;
-            border: 2px solid var(--border-color);
-            background: var(--card-bg);
-            color: var(--text-color);
-            font-weight: bold;
-            font-size: 0.95rem;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: 0.2s;
-            text-align: center;
-        }
-        .switcher-btn.active-mushaf {
-            background: var(--primary-green);
-            color: white;
-            border-color: var(--primary-green);
-            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
-        }
-
-        /* حاوية عرض المصحف مباشرة داخل التطبيق */
-        .quran-image-container {
+        .quran-text-container {
             width: 100%;
             background: #fff;
             border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            padding: 20px;
+            box-sizing: border-box;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
             margin-top: 10px;
             border: 1px solid #d4af37;
             text-align: center;
-            min-height: 400px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
+            min-height: 250px;
+            max-height: 450px;
+            overflow-y: auto;
         }
 
-        .quran-image-container img {
-            width: 100%;
-            height: auto;
-            display: block;
+        .quran-ayahs-text {
+            font-family: 'Amiri Quran', serif;
+            font-size: 1.8rem;
+            line-height: 2.4;
+            color: #111;
+            direction: rtl;
         }
 
         .google-btn {
@@ -467,6 +443,7 @@
             justify-content: space-around;
             padding: 10px 0;
             z-index: 1000;
+            box-sizing: border-box;
             box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
         }
 
@@ -644,8 +621,24 @@
         <button class="back-btn" onclick="showPage('homePage')">⬅ عودة للرئيسية</button>
         <h2>اختر مسار اختبار الحافظة</h2>
         <div class="main-menu" style="margin-top: 0;">
-            <div class="path-button" onclick="loadPartsGrid('asc')">البدء من الجزء الأول (سورة البقرة)</div>
-            <div class="path-button" onclick="loadPartsGrid('desc')">البدء من الجزء الثلاثون (سورة الناس)</div>
+            <div class="path-button" onclick="loadPartsGrid('asc')">🟢 البدء من الجزء الأول (سورة البقرة)</div>
+            <div class="path-button" onclick="loadPartsGrid('desc')">🟠 البدء من الجزء الثلاثون (سورة الناس)</div>
+            <div class="path-button" style="border-color: #d4af37; color: #b7950b; background: #fef9e7;" onclick="showSingleSurahSelection()">📖 اختبار سورة واحدة محددة</div>
+        </div>
+    </div>
+
+    <!-- صفحة اختيار سورة واحدة محددة -->
+    <div id="singleSurahPage" class="page">
+        <button class="back-btn" onclick="showPage('pathSelectionPage')">⬅ عودة للمسارات</button>
+        <h2>اختبار سورة واحدة محددة</h2>
+        <p style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 20px;">اختر السورة المطلوبة من القائمة أدناه لبدء اختبارها مباشرة:</p>
+        
+        <div style="max-width: 400px; margin: 0 auto; text-align: right;">
+            <label style="font-weight: bold; color: var(--primary-green); display: block; margin-bottom: 8px;">اختر السورة:</label>
+            <select id="singleSurahSelect" class="select-field" style="margin-bottom: 20px;">
+                <!-- يتم تعبئة السور برمجياً هنا -->
+            </select>
+            <button class="action-btn-success" style="padding: 15px; font-size: 1.1rem;" onclick="startSingleSurahExam()">🚀 بدء الاختبار لهذه السورة</button>
         </div>
     </div>
 
@@ -656,11 +649,13 @@
     </div>
 
     <div id="detailView" class="page">
-        <button class="back-btn" onclick="showPage('teacherPage')">⬅ عودة للمستويات</button>
+        <button class="back-btn" onclick="goBackFromDetailView()">⬅ عودة</button>
         <h2 id="selectedPartTitle">المستوى</h2>
         
-        <p>اختر نموذج الاختبار المعتمد (1 - 10):</p>
-        <div class="sub-grid" id="modelsGrid"></div>
+        <div id="modelsSectionContainer">
+            <p>اختر نموذج الاختبار المعتمد (1 - 10):</p>
+            <div class="sub-grid" id="modelsGrid"></div>
+        </div>
 
         <div id="clipsSection" style="display:none; border-top: 2px solid var(--gold-accent); padding-top: 20px;">
             <div style="text-align: right; margin-bottom: 15px;">
@@ -694,17 +689,10 @@
             
             <button class="action-btn-success" style="background-color: var(--gold-accent); margin-bottom: 15px;" onclick="toggleFavoriteCurrentClip()">⭐ إضافة للمفضلة</button>
 
-            <!-- زر التبديل بين المصحف العادي ومصحف التجويد -->
-            <div class="mushaf-switcher">
-                <button class="switcher-btn active-mushaf" id="btnNormal" onclick="switchMushafType('normal')">📖 مصحف عادي</button>
-                <button class="switcher-btn" id="btnTajweed" onclick="switchMushafType('tajweed')">🎨 مصحف تجويد ملون</button>
-            </div>
-
-            <div style="text-align: right; font-weight: bold; color: var(--primary-green); margin-bottom: 5px;">عرض صفحة المصحف:</div>
+            <div style="text-align: right; font-weight: bold; color: var(--primary-green); margin-bottom: 5px;">النص القرآني الملون برمجياً (موقع Quran.com):</div>
             
-            <div class="quran-image-container">
-                <img id="quranPageImg" src="" alt="صفحة المصحف الشريف" onerror="handleImageError(this)">
-                <p id="imageLoadingMsg" style="color: #666; font-size: 0.9rem; margin-top: 10px; display: none;">جاري تحميل الصفحة...</p>
+            <div class="quran-text-container">
+                <div id="quranAyahsContent" class="quran-ayahs-text">جاري جلب النص القرآني...</div>
             </div>
         </div>
     </div>
@@ -737,7 +725,7 @@
         <button class="nav-item" onclick="showPage('favoritesPage'); setActiveNav(this); loadFavoritesUI()">
             <span>⭐</span>المفضلة
         </button>
-        <button class="nav-item" onclick="showPage('subscriptionPage'); setActiveNav(this)">
+        <button class="nav-item" onclick="showPage('subscriptionPage');setActiveNav(this)">
             <span>⚙️</span>الإعدادات
         </button>
     </div>
@@ -831,6 +819,7 @@
                     setTimeout(() => splash.remove(), 500);
                 }
             }, 800);
+            populateSurahsDropdown();
         });
 
         let currentLevel = 1;
@@ -843,7 +832,177 @@
         let timerInterval = null;
         let selectedSurahObjForModal = null;
         let currentActivePageNumber = 1;
-        let currentMushafMode = 'normal';
+        let isSingleSurahMode = false;
+        let singleSurahPagesData = { start: 2, end: 10, name: "" };
+
+        // خريطة تقريبية لأداة صفوف سور القرآن الكريم كاملة (114 سورة) مع صفحات بدايتها ونهايتها
+        const allSurahsPagesMap = [
+            { id: 1, name: "الفاتحة", start: 1, end: 1 }, { id: 2, name: "البقرة", start: 2, end: 49 },
+            { id: 3, name: "آل عمران", start: 50, end: 76 }, { id: 4, name: "النساء", start: 77, end: 106 },
+            { id: 5, name: "المائدة", start: 107, end: 127 }, { id: 6, name: "الأنعام", start: 128, end: 150 },
+            { id: 7, name: "الأعراف", start: 151, end: 176 }, { id: 8, name: "الأنفال", start: 177, end: 186 },
+            { id: 9, name: "التوبة", start: 187, end: 207 }, { id: 10, name: "يونس", start: 208, end: 221 },
+            { id: 11, name: "هود", start: 222, end: 235 }, { id: 12, name: "يوسف", start: 235, end: 248 },
+            { id: 13, name: "الرعد", start: 249, end: 255 }, { id: 14, name: "إبراهيم", start: 255, end: 261 },
+            { id: 15, name: "الحجر", start: 262, end: 267 }, { id: 16, name: "النحل", start: 267, end: 281 },
+            { id: 17, name: "الإسراء", start: 282, end: 293 }, { id: 18, name: "الكهف", start: 293, end: 304 },
+            { id: 19, name: "مريم", start: 305, end: 312 }, { id: 20, name: "طه", start: 312, end: 321 },
+            { id: 21, name: "الأنبياء", start: 322, end: 331 }, { id: 22, name: "الحج", start: 332, end: 341 },
+            { id: 23, name: "المؤمنون", start: 342, end: 351 }, { id: 24, name: "النور", start: 351, end: 359 },
+            { id: 25, name: "الفرقان", start: 359, end: 366 }, { id: 26, name: "الشعراء", start: 367, end: 376 },
+            { id: 27, name: "النمل", start: 377, end: 385 }, { id: 28, name: "القصص", start: 385, end: 396 },
+            { id: 29, name: "العنكبوت", start: 396, end: 404 }, { id: 30, name: "الروم", start: 404, end: 410 },
+            { id: 31, name: "لقمان", start: 411, end: 414 }, { id: 32, name: "السجدة", start: 415, end: 417 },
+            { id: 33, name: "الأحزاب", start: 418, end: 427 }, { id: 34, name: "سبأ", start: 428, end: 434 },
+            { id: 35, name: "فاطر", start: 434, end: 440 }, { id: 36, name: "يس", start: 440, end: 445 },
+            { id: 37, name: "الصافات", start: 446, end: 452 }, { id: 38, name: "ص", start: 453, end: 458 },
+            { id: 39, name: "الزمر", start: 458, end: 467 }, { id: 40, name: "غافر", start: 467, end: 476 },
+            { id: 41, name: "فصلت", start: 477, end: 482 }, { id: 42, name: "الشورى", start: 483, end: 489 },
+            { id: 43, name: "الزخرف", start: 489, end: 495 }, { id: 44, name: "الدخان", start: 496, end: 498 },
+            { id: 45, name: "الجاثية", start: 499, end: 502 }, { id: 46, name: "الأحقاف", start: 502, end: 506 },
+            { id: 47, name: "محمد", start: 507, end: 510 }, { id: 48, name: "الفتح", start: 511, end: 515 },
+            { id: 49, name: "الحجرات", start: 515, end: 517 }, { id: 50, name: "ق", start: 518, end: 520 },
+            { id: 51, name: "الذاريات", start: 520, end: 525 }, { id: 52, name: "الطور", start: 526, end: 528 },
+            { id: 53, name: "النجم", start: 528, end: 531 }, { id: 54, name: "القمر", start: 531, end: 534 },
+            { id: 55, name: "الرحمن", start: 534, end: 537 }, { id: 56, name: "الواقعة", start: 537, end: 541 },
+            { id: 57, name: "الحديد", start: 541, end: 548 }, { id: 58, name: "المجادلة", start: 549, end: 552 },
+            { id: 59, name: "الحشر", start: 553, end: 555 }, { id: 60, name: "الممتحنة", start: 556, end: 557 },
+            { id: 61, name: "الصف", start: 558, end: 559 }, { id: 62, name: "الجمعة", start: 560, end: 560 },
+            { id: 63, name: "المنافقون", start: 561, end: 561 }, { id: 64, name: "التغابن", start: 562, end: 564 },
+            { id: 65, name: "الطلاق", start: 565, end: 567 }, { id: 66, name: "التحريم", start: 568, end: 571 },
+            { id: 67, name: "الملك", start: 562, end: 564 }, { id: 68, name: "القلم", start: 565, end: 567 },
+            { id: 69, name: "الحاقة", start: 568, end: 571 }, { id: 70, name: "المعارج", start: 572, end: 573 },
+            { id: 71, name: "نوح", start: 574, end: 575 }, { id: 72, name: "الجن", start: 576, end: 577 },
+            { id: 73, name: "المزمل", start: 578, end: 579 }, { id: 74, name: "المدثر", start: 579, end: 581 },
+            { id: 75, name: "القيامة", start: 577, end: 579 }, { id: 76, name: "الإنسان", start: 578, end: 580 },
+            { id: 77, name: "المرسلات", start: 580, end: 581 }, { id: 78, name: "النبأ", start: 582, end: 583 },
+            { id: 79, name: "النازعات", start: 584, end: 585 }, { id: 80, name: "عبس", start: 585, end: 586 },
+            { id: 81, name: "التكوير", start: 586, end: 587 }, { id: 82, name: "الانفطار", start: 587, end: 587 },
+            { id: 83, name: "المطففين", start: 587, end: 589 }, { id: 84, name: "الانشقاق", start: 589, end: 590 },
+            { id: 85, name: "البروج", start: 590, end: 590 }, { id: 86, name: "الطارق", start: 591, end: 591 },
+            { id: 87, name: "الأعلى", start: 591, end: 592 }, { id: 88, name: "الغاشية", start: 592, end: 592 },
+            { id: 89, name: "الفجر", start: 593, end: 594 }, { id: 90, name: "البلد", start: 594, end: 594 },
+            { id: 91, name: "الشمس", start: 595, end: 595 }, { id: 92, name: "الليل", start: 595, end: 596 },
+            { id: 93, name: "الضحى", start: 596, end: 596 }, { id: 94, name: "الشرح", start: 596, end: 596 },
+            { id: 95, name: "التين", start: 597, end: 597 }, { id: 96, name: "العلق", start: 597, end: 597 },
+            { id: 97, name: "القدر", start: 598, end: 598 }, { id: 98, name: "البينة", start: 598, end: 598 },
+            { id: 99, name: "الزلزلة", start: 599, end: 599 }, { id: 100, name: "العاديات", start: 599, end: 600 },
+            { id: 101, name: "القارعة", start: 600, end: 600 }, { id: 102, name: "التكاثر", start: 600, end: 600 },
+            { id: 103, name: "العصر", start: 601, end: 601 }, { id: 104, name: "الهمزة", start: 601, end: 601 },
+            { id: 105, name: "الفيل", start: 601, end: 601 }, { id: 106, name: "قريش", start: 602, end: 602 },
+            { id: 107, name: "الماعون", start: 602, end: 602 }, { id: 108, name: "الكوثر", start: 602, end: 602 },
+            { id: 109, name: "الكافرون", start: 603, end: 603 }, { id: 110, name: "النصر", start: 603, end: 603 },
+            { id: 111, name: "المسد", start: 603, end: 603 }, { id: 112, name: "الإخلاص", start: 604, end: 604 },
+            { id: 113, name: "الفلق", start: 604, end: 604 }, { id: 114, name: "الناس", start: 604, end: 604 }
+        ];
+
+        function populateSurahsDropdown() {
+            let select = document.getElementById('singleSurahSelect');
+            if(!select) return;
+            select.innerHTML = '';
+            allSurahsPagesMap.forEach(s => {
+                let opt = document.createElement('option');
+                opt.value = s.id;
+                opt.innerText = `سورة ${s.name} (صفحة ${s.start} إلى ${s.end})`;
+                select.appendChild(opt);
+            });
+        }
+
+        function showSingleSurahSelection() {
+            showPage('singleSurahPage');
+        }
+
+        function startSingleSurahExam() {
+            let select = document.getElementById('singleSurahSelect');
+            let surahId = parseInt(select.value);
+            let found = allSurahsPagesMap.find(s => s.id === surahId);
+            if(!found) return;
+
+            isSingleSurahMode = true;
+            singleSurahPagesData = { start: found.start, end: found.end, name: found.name };
+
+            // إعداد واجهة النماذج (نعتبرها 3 نماذج مخصصة لهذه السورة)
+            document.getElementById('selectedPartTitle').innerText = `اختبار سورة: ${found.name}`;
+            document.getElementById('modelsSectionContainer').style.display = 'block';
+            
+            const modelsGrid = document.getElementById('modelsGrid');
+            modelsGrid.innerHTML = '';
+            for (let j = 1; j <= 5; j++) {
+                let mBox = document.createElement('div');
+                mBox.className = 'box';
+                mBox.innerText = 'نموذج ' + j;
+                mBox.onclick = () => {
+                    document.querySelectorAll('.box').forEach(b => b.classList.remove('active'));
+                    mBox.classList.add('active');
+                    showSingleSurahClips(j);
+                };
+                modelsGrid.appendChild(mBox);
+            }
+            showPage('detailView');
+            document.getElementById('clipsSection').style.display = 'none';
+        }
+
+        function showSingleSurahClips(modelNum) {
+            currentModel = modelNum;
+            const clipsGrid = document.getElementById('clipsGrid');
+            clipsGrid.innerHTML = '';
+            document.getElementById('clipsSection').style.display = 'block';
+            document.getElementById('quranDisplayBox').style.display = 'none';
+            
+            // تحديد عدد الأسئلة بناءً على حجم صفحات السورة (بحد أقصى 5 أسئلة أو على حسب الصفحات)
+            let totalPages = singleSurahPagesData.end - singleSurahPagesData.start + 1;
+            maxClipsTotal = Math.min(5, Math.max(1, totalPages));
+            
+            document.getElementById('clipsCountText').innerText = `مقاطع الاختبار لسورة ${singleSurahPagesData.name} (عدد الأسئلة: ${maxClipsTotal}):`;
+            
+            for (let k = 1; k <= maxClipsTotal; k++) {
+                let cBox = document.createElement('div');
+                cBox.className = 'box clip-box';
+                cBox.innerText = 'سؤال ' + k;
+                cBox.onclick = () => startSingleSurahClipExam(k);
+                clipsGrid.appendChild(cBox);
+            }
+        }
+
+        function startSingleSurahClipExam(clipNum) {
+            let studentName = document.getElementById('studentNameInput').value.trim();
+            if(!studentName) {
+                alert("الرجاء إدخال اسم الطالبة المختبرة أولاً قبل البدء بأسئلة الاختبار!");
+                document.getElementById('studentNameInput').focus();
+                return;
+            }
+
+            currentClipIndex = clipNum;
+            if (clipNum === 1) {
+                totalRemainingGrade = 100;
+                totalWarnings = 0;
+            }
+
+            let totalPages = singleSurahPagesData.end - singleSurahPagesData.start + 1;
+            let step = Math.max(1, Math.floor(totalPages / maxClipsTotal));
+            currentActivePageNumber = singleSurahPagesData.start + ((clipNum - 1) * step) + ((currentModel - 1) % Math.max(1, totalPages));
+            if (currentActivePageNumber > singleSurahPagesData.end) currentActivePageNumber = singleSurahPagesData.end;
+            if (currentActivePageNumber < singleSurahPagesData.start) currentActivePageNumber = singleSurahPagesData.start;
+
+            document.getElementById('clipTitle').innerText = 'سؤال الاختبار ' + clipNum;
+            document.getElementById('pageNumber').innerText = "صفحة المصحف المعتمدة: " + currentActivePageNumber;
+            document.getElementById('quranTextHint').innerText = `اختبار سورة (${singleSurahPagesData.name}) - اقرئي من بداية الصفحة رقم (${currentActivePageNumber}).`;
+
+            fetchTajweedTextForPage(currentActivePageNumber);
+            updateGradeUI();
+            startExamTimer();
+
+            document.getElementById('quranDisplayBox').style.display = 'block';
+            document.getElementById('quranDisplayBox').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function goBackFromDetailView() {
+            if(isSingleSurahMode) {
+                showPage('singleSurahPage');
+            } else {
+                showPage('teacherPage');
+            }
+        }
 
         const quranSurahsList = [
             { name: "الفاتحة", level: 1 }, { name: "البقرة", level: 1 }, { name: "آل عمران", level: 2 },
@@ -930,86 +1089,6 @@
             19: { title: "المستوى 19 (28 جزءاً)", startPage: 50, endPage: 604, q: 14 }
         };
 
-        function getSurahByPage(page) {
-            if (page >= 2 && page <= 49) return "البقرة";
-            if (page >= 50 && page <= 76) return "آل عمران";
-            if (page >= 77 && page <= 106) return "النساء";
-            if (page >= 107 && page <= 127) return "المائدة";
-            if (page >= 128 && page <= 150) return "الأنعام";
-            if (page >= 151 && page <= 176) return "الأعراف";
-            if (page >= 177 && page <= 186) return "الأنفال";
-            if (page >= 187 && page <= 207) return "التوبة";
-            if (page >= 208 && page <= 221) return "يونس";
-            if (page >= 222 && page <= 235) return "هود";
-            if (page >= 235 && page <= 248) return "يوسف";
-            if (page >= 249 && page <= 255) return "الرعد";
-            if (page >= 255 && page <= 261) return "إبراهيم";
-            if (page >= 262 && page <= 267) return "الحجر";
-            if (page >= 267 && page <= 281) return "النحل";
-            if (page >= 282 && page <= 293) return "الإسراء";
-            if (page >= 293 && page <= 304) return "الكهف";
-            if (page >= 305 && page <= 312) return "مريم";
-            if (page >= 312 && page <= 321) return "طه";
-            if (page >= 322 && page <= 331) return "الأنبياء";
-            if (page >= 332 && page <= 341) return "الحج";
-            if (page >= 342 && page <= 351) return "المؤمنون";
-            if (page >= 351 && page <= 359) return "النور";
-            if (page >= 359 && page <= 366) return "الفرقان";
-            if (page >= 367 && page <= 376) return "الشعراء";
-            if (page >= 377 && page <= 385) return "النمل";
-            if (page >= 385 && page <= 396) return "القصص";
-            if (page >= 396 && page <= 404) return "العنكبوت";
-            if (page >= 404 && page <= 410) return "الروم";
-            if (page >= 411 && page <= 414) return "لقمان";
-            if (page >= 415 && page <= 417) return "السجدة";
-            if (page >= 418 && page <= 427) return "الأحزاب";
-            if (page >= 428 && page <= 434) return "سبأ";
-            if (page >= 434 && page <= 440) return "فاطر";
-            if (page >= 440 && page <= 445) return "يس";
-            if (page >= 446 && page <= 452) return "الصافات";
-            if (page >= 453 && page <= 458) return "ص";
-            if (page >= 458 && page <= 467) return "الزمر";
-            if (page >= 467 && page <= 476) return "غافر";
-            if (page >= 477 && page <= 482) return "فصلت";
-            if (page >= 483 && page <= 489) return "الشورى";
-            if (page >= 489 && page <= 495) return "الزخرف";
-            if (page >= 496 && page <= 498) return "الدخان";
-            if (page >= 499 && page <= 502) return "الجاثية";
-            if (page >= 502 && page <= 506) return "الأحقاف";
-            if (page >= 507 && page <= 510) return "محمد";
-            if (page >= 511 && page <= 515) return "الفتح";
-            if (page >= 515 && page <= 517) return "الحجرات";
-            if (page >= 518 && page <= 520) return "ق";
-            if (page >= 520 && page <= 525) return "الذاريات";
-            if (page >= 526 && page <= 528) return "الطور";
-            if (page >= 528 && page <= 531) return "النجم";
-            if (page >= 531 && page <= 534) return "القمر";
-            if (page >= 534 && page <= 537) return "الرحمن";
-            if (page >= 537 && page <= 541) return "الواقعة";
-            if (page >= 541 && page <= 548) return "الحديد";
-            if (page >= 549 && page <= 552) return "المجادلة";
-            if (page >= 553 && page <= 555) return "الحشر";
-            if (page >= 556 && page <= 557) return "الممتحنة";
-            if (page >= 558 && page <= 559) return "الصف";
-            if (page == 560) return "الجمعة";
-            if (page == 561) return "المنافقون";
-            if (page >= 562 && page <= 564) return "الملك";
-            if (page >= 565 && page <= 567) return "القلم";
-            if (page >= 568 && page <= 571) return "الحاقة";
-            if (page >= 572 && page <= 573) return "المعارج";
-            if (page >= 574 && page <= 575) return "نوح";
-            if (page >= 576 && page <= 577) return "الجن";
-            if (page >= 578 && page <= 579) return "المزمل";
-            if (page >= 579 && page <= 581) return "المدثر";
-            if (page >= 582 && page <= 583) return "النبأ";
-            if (page >= 584 && page <= 585) return "النازعات";
-            if (page == 585 || page == 586) return "عبس";
-            if (page >= 587 && page <= 590) return "البروج / الانشقاق";
-            if (page >= 591 && page <= 595) return "البلد / العاديات";
-            if (page >= 596) return "قصار السور وجزء عم";
-            return "السورة المقررة بالصفحة";
-        }
-
         function showPage(pageId) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
             document.getElementById(pageId).classList.add('active-page');
@@ -1032,92 +1111,42 @@
             }
 
             let matches = [];
-            for(let lvl = 1; lvl <= 19; lvl++) {
-                let lvlString = `المستوى ${lvl}`.toLowerCase();
-                if(lvlString.includes(query) || query.includes(`مستوى ${lvl}`)) {
-                    matches.push({ title: `⭐ المستوى ${lvl} (كافة الخيارات)`, level: lvl, type: 'level' });
-                }
-            }
-
             quranSurahsList.forEach(surah => {
                 let cleanName = surah.name.toLowerCase();
                 if(cleanName.includes(query) || query.includes(cleanName)) {
-                    matches.push({ title: `📖 سورة ${surah.name} (المستوى المقترح: ${surah.level})`, surahName: surah.name, level: surah.level, type: 'surah' });
+                    matches.push({ title: `📖 سورة ${surah.name} (اختبار سورة منفردة)`, surahName: surah.name, type: 'singleSurah' });
                 }
             });
 
-            if(query.includes('نموذج') || !isNaN(query)) {
-                let modelNum = parseInt(query.replace(/\D/g, ''));
-                if(!isNaN(modelNum) && modelNum >= 1 && modelNum <= 10) {
-                    matches.push({ title: `🎯 النموذج ${modelNum} (للمستوى الحالي)`, level: currentLevel, model: modelNum, type: 'model' });
-                }
-            }
-
-            let uniqueMatches = [];
-            let seen = new Set();
-            matches.forEach(m => {
-                if(!seen.has(m.title)) {
-                    seen.add(m.title);
-                    uniqueMatches.push(m);
-                }
-            });
-
-            if(uniqueMatches.length > 0) {
+            if(uniqueMatches.length > 0 || matches.length > 0) {
                 dropdown.style.display = 'block';
                 dropdown.innerHTML = '';
-                uniqueMatches.slice(0, 10).forEach(m => {
+                matches.slice(0, 10).forEach(m => {
                     let div = document.createElement('div');
                     div.className = 'search-result-item';
                     div.innerHTML = m.title;
                     div.onclick = () => {
                         dropdown.style.display = 'none';
                         document.getElementById('smartSearch').value = '';
-                        if(m.type === 'surah') {
-                            selectedSurahObjForModal = m;
-                            document.getElementById('modalSurahTitle').innerText = `سورة ${m.surahName}`;
-                            document.getElementById('pathChoiceModal').style.display = 'flex';
-                        } else if(m.type === 'level') {
-                            loadPartsGrid('asc');
-                            openLevelDetails(m.level);
-                        } else if(m.type === 'model') {
-                            loadPartsGrid(currentPath);
-                            openLevelDetails(m.level);
-                            setTimeout(() => {
-                                let mBox = document.getElementById(`model_${currentPath}_lvl_${m.level}_mod_${m.model}`);
-                                if(mBox) mBox.click();
-                            }, 100);
-                        }
+                        showSingleSurahSelection();
                     };
                     dropdown.appendChild(div);
                 });
             } else {
                 dropdown.style.display = 'block';
-                dropdown.innerHTML = `<div class="search-result-item" style="color:#888;">لم يتم العثور على نتيجة. جرب اسم سورة، أو (المستوى 5)، أو (نموذج 2)</div>`;
+                dropdown.innerHTML = `<div class="search-result-item" style="color:#888;">لم يتم العثور على نتيجة.</div>`;
             }
         }
 
-        function selectPathFromModal(pathChoice) {
-            if(!selectedSurahObjForModal) return;
-            let targetLevel = selectedSurahObjForModal.level;
-            document.getElementById('pathChoiceModal').style.display = 'none';
-            loadPartsGrid(pathChoice);
-            openLevelDetails(targetLevel);
-            selectedSurahObjForModal = null;
-        }
-
-        function closePathModal() {
-            document.getElementById('pathChoiceModal').style.display = 'none';
-            selectedSurahObjForModal = null;
-        }
-
         window.addEventListener('click', (e) => {
-            if(!e.target.closest('.search-container') && !e.target.closest('.modal-content')) {
+            if(!e.target.closest('.search-container')) {
                 let dropdown = document.getElementById('searchResultsDropdown');
                 if(dropdown) dropdown.style.display = 'none';
             }
         });
 
         function loadPartsGrid(path) {
+            isSingleSurahMode = false;
             currentPath = path;
             const partsGrid = document.getElementById('partsGrid');
             partsGrid.innerHTML = ''; 
@@ -1132,6 +1161,7 @@
                 item.onclick = () => openLevelDetails(parseInt(i));
                 partsGrid.appendChild(item);
             }
+            document.getElementById('modelsSectionContainer').style.display = 'block';
             showPage('teacherPage');
         }
 
@@ -1224,7 +1254,7 @@
             document.getElementById('pageNumber').innerText = "صفحة المصحف المعتمدة: " + currentActivePageNumber;
             document.getElementById('quranTextHint').innerText = `اقرئي من بداية الصفحة رقم (${currentActivePageNumber}) من سورة (${detectedSurah})، مع الالتزام بحد أقصى 7 أسطر واكتمال المعنى التام طبقاً للائحة.`;
 
-            updateQuranImageView();
+            fetchTajweedTextForPage(currentActivePageNumber);
             updateGradeUI();
             startExamTimer();
 
@@ -1232,71 +1262,36 @@
             document.getElementById('quranDisplayBox').scrollIntoView({ behavior: 'smooth' });
         }
 
-        function switchMushafType(mode) {
-            currentMushafMode = mode;
-            if(mode === 'normal') {
-                document.getElementById('btnNormal').classList.add('active-mushaf');
-                document.getElementById('btnTajweed').classList.remove('active-mushaf');
-            } else {
-                document.getElementById('btnTajweed').classList.add('active-mushaf');
-                document.getElementById('btnNormal').classList.remove('active-mushaf');
-            }
-            updateQuranImageView();
-        }
+        async function fetchTajweedTextForPage(pageNum) {
+            const contentBox = document.getElementById('quranAyahsContent');
+            contentBox.innerHTML = "جاري تحميل النص القرآني الملون...";
 
-        function updateQuranImageView() {
-            let paddedPageNum = String(currentActivePageNumber).padStart(3, '0');
-            let imgElement = document.getElementById('quranPageImg');
-            let loadingMsg = document.getElementById('imageLoadingMsg');
-
-            loadingMsg.style.display = 'block';
-            imgElement.style.opacity = '0.3';
-            imgElement.dataset.fallbackIndex = "0";
-
-            if(currentMushafMode === 'tajweed') {
-                // مستودع قورآن هب الموثوق لصور صفحات التجويد
-                imgElement.src = `https://raw.githubusercontent.com/QuranHub/quran-pages-images/main/tajweed/${currentActivePageNumber}.png`;
-            } else {
-                // المصحف العادي
-                imgElement.src = `https://android.quran.com/data/width_1024/page${paddedPageNum}.png`;
-            }
-        }
-
-        function handleImageError(img) {
-            let paddedPageNum = String(currentActivePageNumber).padStart(3, '0');
-            let currentIndex = parseInt(img.dataset.fallbackIndex || "0");
-
-            if (currentMushafMode === 'tajweed') {
-                if (currentIndex === 0) {
-                    img.dataset.fallbackIndex = "1";
-                    // رابط بديل مباشر لمصحف التجويد الملون
-                    img.src = `https://everyayah.com/data/quranpngs/tajweed_${currentActivePageNumber}.png`;
-                } else if (currentIndex === 1) {
-                    img.dataset.fallbackIndex = "2";
-                    img.src = `https://www.quran-tajweed.com/images/pages/${currentActivePageNumber}.jpg`;
+            try {
+                let res = await fetch(`https://api.quran.com/api/v4/verses/by_page/${pageNum}?words=true&word_fields=text_uthmani,tajweed`);
+                let data = await res.json();
+                
+                if (data && data.verses) {
+                    let htmlOutput = "";
+                    data.verses.forEach(verse => {
+                        if (verse.words) {
+                            verse.words.forEach(word => {
+                                if (word.tajweed && word.tajweed !== "") {
+                                    htmlOutput += `<span class="tajweed-word">${word.tajweed}</span> `;
+                                } else {
+                                    htmlOutput += `<span>${word.text_uthmani}</span> `;
+                                }
+                            });
+                        }
+                        htmlOutput += ` <span style="color:var(--gold-accent);">۝${verse.verse_key.split(':')[1]}</span> `;
+                    });
+                    contentBox.innerHTML = htmlOutput;
                 } else {
-                    document.getElementById('imageLoadingMsg').innerText = "عذراً، تعذر جلب صفحة التجويد الملون. تأكد من اتصال الإنترنت.";
+                    contentBox.innerHTML = "عذراً، تعذر جلب النص القرآني لهذه الصفحة.";
                 }
-            } else {
-                if (currentIndex === 0) {
-                    img.dataset.fallbackIndex = "1";
-                    img.src = `https://quran.com/images/pages/page${paddedPageNum}.png`;
-                } else {
-                    document.getElementById('imageLoadingMsg').innerText = "تعذر تحميل الصفحة العادية.";
-                }
+            } catch (error) {
+                contentBox.innerHTML = "حدث خطأ في الاتصال بشبكة الإنترنت لجلب الآيات.";
             }
         }
-
-        // عند نجاح تحميل الصورة نخفي رسالة التحميل ونظهر الصفحة بوضوح
-        document.addEventListener("DOMContentLoaded", () => {
-            const imgElement = document.getElementById('quranPageImg');
-            if(imgElement) {
-                imgElement.onload = function() {
-                    document.getElementById('imageLoadingMsg').style.display = 'none';
-                    this.style.opacity = '1';
-                };
-            }
-        });
 
         function addWarningToStudent() {
             totalWarnings++;
@@ -1326,17 +1321,24 @@
         }
 
         function saveAndProceedNextQuestion() {
-            if(currentClipIndex < maxClipsTotal) {
-                startClipExam(currentClipIndex + 1);
+            if(isSingleSurahMode) {
+                if(currentClipIndex < maxClipsTotal) {
+                    startSingleSurahClipExam(currentClipIndex + 1);
+                } else {
+                    calculateAndShowFinalResult();
+                }
             } else {
-                calculateAndShowFinalResult();
+                if(currentClipIndex < maxClipsTotal) {
+                    startClipExam(currentClipIndex + 1);
+                } else {
+                    calculateAndShowFinalResult();
+                }
             }
         }
 
         function calculateAndShowFinalResult() {
             let finalGrade = Math.max(0, totalRemainingGrade);
-            let dataSource = (currentPath === 'asc') ? pathAscData : pathDescData;
-            let lvlTitle = dataSource[currentLevel].title;
+            let lvlTitle = isSingleSurahMode ? `اختبار سورة ${singleSurahPagesData.name}` : pathAscData[currentLevel].title;
             let studentName = document.getElementById('studentNameInput').value.trim() || "طالبة غير مسماة";
 
             document.getElementById('resStudentName').innerText = studentName;
@@ -1382,7 +1384,7 @@
 
             let content = `--- تقرير اختبار القرآن الكريم الرسمى ---\n` +
                           `اسم الطالبة: ${studentName}\n` +
-                          `المستوى: ${levelTitle}\n` +
+                          `المستوى/السورة: ${levelTitle}\n` +
                           `الدرجة النهائية (من 100): ${finalGrade} / 100\n` +
                           `حالة الاجتياز: ${status}\n` +
                           `تاريخ الإصدار: ${new Date().toLocaleDateString('ar-SA')}`;
@@ -1421,7 +1423,7 @@
             let rec = records[index];
             if(!rec) return;
 
-            let content = `تقرير الطالبة: ${rec.name}\nالمستوى: ${rec.level}\nالدرجة النهائية من 100: ${rec.grade}\nالحالة: ${rec.status}\nالتاريخ: ${rec.date}`;
+            let content = `تقرير الطالبة: ${rec.name}\nالمستوى/السورة: ${rec.level}\nالدرجة النهائية من 100: ${rec.grade}\nالحالة: ${rec.status}\nالتاريخ: ${rec.date}`;
             let blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
             let link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
@@ -1438,7 +1440,7 @@
 
             records.forEach((rec, index) => {
                 setTimeout(() => {
-                    let content = `=== سجل تقرير رسمي ===\nاسم الطالبة: ${rec.name}\nالمستوى: ${rec.level}\nالدرجة النهائية من 100: ${rec.grade}\nالحالة: ${rec.status}\nتاريخ الاختبار: ${rec.date}`;
+                    let content = `=== سجل تقرير رسمي ===\nاسم الطالبة: ${rec.name}\nالمستوى/السورة: ${rec.level}\nالدرجة النهائية من 100: ${rec.grade}\nالحالة: ${rec.status}\nتاريخ الاختبار: ${rec.date}`;
                     let blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
                     let link = document.createElement('a');
                     link.href = URL.createObjectURL(blob);
