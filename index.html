@@ -14,6 +14,7 @@
 
     <!-- استدعاء مكتبات فايربيس للإصدار المتوافق مع المتصفح مباشرة -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 
     <style>
@@ -359,6 +360,26 @@
             margin-top: 10px;
         }
 
+        .external-open-btn {
+            display: inline-block;
+            background-color: var(--primary-green);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .external-open-btn:hover {
+            opacity: 0.9;
+        }
+
         .timer-box {
             background: #e67e22;
             color: white;
@@ -393,14 +414,15 @@
 
         .embed-container { 
             position: relative; 
-            padding-bottom: 130%; 
+            padding-bottom: 135%; 
             height: 0; 
             overflow: hidden; 
             max-width: 100%; 
             border-radius: 8px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            margin-top: 15px;
+            margin-top: 10px;
             background: #fff;
+            border: 1px solid #e0e0e0;
         } 
         .embed-container iframe { 
             position: absolute; 
@@ -491,6 +513,15 @@
             margin-top: 15px;
         }
         .steps-box h4 { margin-top: 0; color: var(--primary-green); }
+
+        .faq-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
     </style>
 </head>
 <body>
@@ -676,7 +707,9 @@
             
             <button class="action-btn-success" style="background-color: var(--gold-accent);" onclick="toggleFavoriteCurrentClip()">⭐ إضافة للمفضلة</button>
 
-            <div style="text-align: right; font-weight: bold; color: #555; margin-bottom: 5px; margin-top:15px;">مصحف مجمع الملك فهد التفاعلي المعتمد:</div>
+            <a id="tafsirDirectLink" href="#" target="_blank" class="external-open-btn">📖 فتح الصفحة مباشرة في الباحث القرآني ↗</a>
+
+            <div style="text-align: right; font-weight: bold; color: #555; margin-bottom: 5px; margin-top:10px;">عرض المصحف (الباحث القرآني):</div>
             <div class="embed-container">
                 <iframe id="quranIframe" src="" style="border:0" allowfullscreen></iframe>
             </div>
@@ -770,7 +803,6 @@
 
     <!-- تهيئة فايربيس (إصدار Compat المباشر) -->
     <script>
-        // إعدادات مشروعك الخاصة
         const firebaseConfig = {
             apiKey: "AIzaSyDqgcR7fJIdsVK9HyVLSX0nsY94mW3-ZEs",
             authDomain: "qurantestingapp.firebaseapp.com",
@@ -781,7 +813,6 @@
             measurementId: "G-35HC2HDT4N"
         };
 
-        // تهيئة فايربيس وقاعدة البيانات
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
         const auth = firebase.auth();
@@ -942,6 +973,7 @@
             19: { title: "المستوى 19 (28 جزءاً)", startPage: 50, endPage: 604, q: 14 }
         };
 
+        // محرك جغرافي متكامل لتحديد السورة بدقة بناءً على رقم الصفحة (من 2 إلى 604)
         function getSurahByPage(page) {
             if (page >= 2 && page <= 49) return "البقرة";
             if (page >= 50 && page <= 76) return "آل عمران";
@@ -949,8 +981,77 @@
             if (page >= 107 && page <= 127) return "المائدة";
             if (page >= 128 && page <= 150) return "الأنعام";
             if (page >= 151 && page <= 176) return "الأعراف";
-            if (page >= 582) return "جزء عم وسور الناس";
-            return "سورة مقررة";
+            if (page >= 177 && page <= 186) return "الأنفال";
+            if (page >= 187 && page <= 207) return "التوبة";
+            if (page >= 208 && page <= 221) return "يونس";
+            if (page >= 222 && page <= 235) return "هود";
+            if (page >= 235 && page <= 248) return "يوسف";
+            if (page >= 249 && page <= 255) return "الرعد";
+            if (page >= 255 && page <= 261) return "إبراهيم";
+            if (page >= 262 && page <= 267) return "الحجر";
+            if (page >= 267 && page <= 281) return "النحل";
+            if (page >= 282 && page <= 293) return "الإسراء";
+            if (page >= 293 && page <= 304) return "الكهف";
+            if (page >= 305 && page <= 312) return "مريم";
+            if (page >= 312 && page <= 321) return "طه";
+            if (page >= 322 && page <= 331) return "الأنبياء";
+            if (page >= 332 && page <= 341) return "الحج";
+            if (page >= 342 && page <= 351) return "المؤمنون";
+            if (page >= 351 && page <= 359) return "النور";
+            if (page >= 359 && page <= 366) return "الفرقان";
+            if (page >= 367 && page <= 376) return "الشعراء";
+            if (page >= 377 && page <= 385) return "النمل";
+            if (page >= 385 && page <= 396) return "القصص";
+            if (page >= 396 && page <= 404) return "العنكبوت";
+            if (page >= 404 && page <= 410) return "الروم";
+            if (page >= 411 && page <= 414) return "لقمان";
+            if (page >= 415 && page <= 417) return "السجدة";
+            if (page >= 418 && page <= 427) return "الأحزاب";
+            if (page >= 428 && page <= 434) return "سبأ";
+            if (page >= 434 && page <= 440) return "فاطر";
+            if (page >= 440 && page <= 445) return "يس";
+            if (page >= 446 && page <= 452) return "الصافات";
+            if (page >= 453 && page <= 458) return "ص";
+            if (page >= 458 && page <= 467) return "الزمر";
+            if (page >= 467 && page <= 476) return "غافر";
+            if (page >= 477 && page <= 482) return "فصلت";
+            if (page >= 483 && page <= 489) return "الشورى";
+            if (page >= 489 && page <= 495) return "الزخرف";
+            if (page >= 496 && page <= 498) return "الدخان";
+            if (page >= 499 && page <= 502) return "الجاثية";
+            if (page >= 502 && page <= 506) return "الأحقاف";
+            if (page >= 507 && page <= 510) return "محمد";
+            if (page >= 511 && page <= 515) return "الفتح";
+            if (page >= 515 && page <= 517) return "الحجرات";
+            if (page >= 518 && page <= 520) return "ق";
+            if (page >= 520 && page <= 525) return "الذاريات";
+            if (page >= 526 && page <= 528) return "الطور";
+            if (page >= 528 && page <= 531) return "النجم";
+            if (page >= 531 && page <= 534) return "القمر";
+            if (page >= 534 && page <= 537) return "الرحمن";
+            if (page >= 537 && page <= 541) return "الواقعة";
+            if (page >= 541 && page <= 548) return "الحديد";
+            if (page >= 549 && page <= 552) return "المجادلة";
+            if (page >= 553 && page <= 555) return "الحشر";
+            if (page >= 556 && page <= 557) return "الممتحنة";
+            if (page >= 558 && page <= 559) return "الصف";
+            if (page == 560) return "الجمعة";
+            if (page == 561) return "المنافقون";
+            if (page >= 562 && page <= 564) return "الملك";
+            if (page >= 565 && page <= 567) return "القلم";
+            if (page >= 568 && page <= 571) return "الحاقة";
+            if (page >= 572 && page <= 573) return "المعارج";
+            if (page >= 574 && page <= 575) return "نوح";
+            if (page >= 576 && page <= 577) return "الجن";
+            if (page >= 578 && page <= 579) return "المزمل";
+            if (page >= 579 && page <= 581) return "المدثر";
+            if (page >= 582 && page <= 583) return "النبأ";
+            if (page >= 584 && page <= 585) return "النازعات";
+            if (page == 585 || page == 586) return "عبس";
+            if (page >= 587 && page <= 590) return "البروج / الانشقاق";
+            if (page >= 591 && page <= 595) return "البلد / العاديات";
+            if (page >= 596) return "قصار السور وجزء عم";
+            return "السورة المقررة بالصفحة";
         }
 
         function showPage(pageId) {
@@ -1171,6 +1272,7 @@
             const pageNumber = document.getElementById('pageNumber');
             const quranTextHint = document.getElementById('quranTextHint');
             const quranIframe = document.getElementById('quranIframe');
+            const tafsirDirectLink = document.getElementById('tafsirDirectLink');
 
             const dataSource = (currentPath === 'asc') ? pathAscData : pathDescData;
             const lvlData = dataSource[currentLevel];
@@ -1178,15 +1280,22 @@
             let totalPages = lvlData.endPage - lvlData.startPage + 1;
             let step = Math.max(1, Math.floor(totalPages / lvlData.q));
             let actualPageNumber = (currentPath === 'asc') ? 
-                (lvlData.startPage + ((clipNum - 1) * step)) : 
-                (lvlData.endPage - ((clipNum - 1) * step));
+                (lvlData.startPage + ((clipNum - 1) * step) + (currentModel % 2)) : 
+                (lvlData.endPage - ((clipNum - 1) * step) - (currentModel % 2));
+
+            if (actualPageNumber > lvlData.endPage) actualPageNumber = lvlData.endPage;
+            if (actualPageNumber < lvlData.startPage) actualPageNumber = lvlData.startPage;
 
             let detectedSurah = getSurahByPage(actualPageNumber);
 
             clipTitle.innerText = 'سؤال الاختبار ' + clipNum;
             pageNumber.innerText = "صفحة المصحف المعتمدة: " + actualPageNumber;
-            quranTextHint.innerText = `اقرئي من بداية الصفحة رقم (${actualPageNumber}) من سورة (${detectedSurah}).`;
-            quranIframe.src = `https://qurancomplex.gov.sa/isdarat-hafs/#flipbook-df_11309/${actualPageNumber + 3}/`;
+            quranTextHint.innerText = `اقرئي من بداية الصفحة رقم (${actualPageNumber}) من سورة (${detectedSurah})، مع الالتزام بحد أقصى 7 أسطر واكتمال المعنى التام طبقاً للائحة.`;
+
+            // الربط المباشر مع الباحث القرآني (بدون إزاحة +3 لأن ترقيمه مطابق للمصحف 1-604)
+            const tafsirUrl = `https://tafsir.app/mushaf/${actualPageNumber}`;
+            quranIframe.src = tafsirUrl;
+            tafsirDirectLink.href = tafsirUrl;
 
             updateGradeUI();
             startExamTimer();
